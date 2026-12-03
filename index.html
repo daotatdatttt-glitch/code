@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriCoach Việt Nam — Dinh Dưỡng Nét Việt & Kế Hoạch Tháng/Năm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f2e8;
+      --bg-grad: linear-gradient(180deg, #faf5ed 0%, #f3e8d7 100%);
+      --card: #fffdf9;
+      --sidebar-bg: linear-gradient(180deg, #34120f 0%, #4e1a15 55%, #3b1410 100%);
+      --text: #2a1410;
+      --muted: #6b4e43;
+      --crimson: #8f241d;
+      --crimson-dark: #691712;
+      --crimson-soft: #fae8e4;
+      --bronze: #b87d24;
+      --gold: #dfa846;
+      --bronze-soft: #fdf2dc;
+      --wood: #4c231b;
+      --border: #e5d4be;
+      --radius: 15px;
+      --shadow: 0 8px 24px rgba(76, 35, 27, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 14% 10%, rgba(223, 168, 70, 0.16) 0%, transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(143, 36, 29, 0.10) 0%, transparent 38%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(184, 125, 36, 0.025) 0px,
+          rgba(184, 125, 36, 0.025) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        var(--bg-grad);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    h1, h2, .brand-heading {
+      font-family: "Playfair Display", "Be Vietnam Pro", Georgia, serif;
+    }
+
+    .vn-motif-bar {
+      height: 8px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--crimson) 0 12px,
+          var(--gold) 12px 16px,
+          var(--bronze) 16px 28px,
+          var(--gold) 28px 32px
+        );
+      border-radius: 999px;
+      margin-bottom: 14px;
+      opacity: 0.9;
+    }
+
+    .card-ornament {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-ornament::before {
+      content: "❖ ✦ ❖";
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: rgba(184, 125, 36, 0.45);
+      pointer-events: none;
+    }
+
+    .gate-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .gate-box {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-top: 6px solid var(--crimson);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 16px 40px rgba(52, 18, 15, 0.14);
+      position: relative;
+    }
+
+    .gate-box::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px dashed rgba(184, 125, 36, 0.35);
+      border-radius: 13px;
+      pointer-events: none;
+    }
+
+    .gate-content { position: relative; z-index: 1; }
+
+    .gate-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 18px;
+    }
+
+    .gate-stepper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .gate-step-pill {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #faf3e6;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .gate-step-pill.active {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .auth-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--wood);
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, var(--crimson), #ad2f26);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 250px 1fr 295px;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--sidebar-bg);
+      color: #fff8ec;
+      padding: 18px 14px;
+      border-right: 2px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 6px 8px 16px;
+      border-bottom: 1px dashed rgba(223, 168, 70, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #f0c368, #b87d24);
+      color: #36120e;
+      font-weight: 900;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffe7ad;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 17px; color: #fff8ec; line-height: 1.2; }
+    .brand span { font-size: 11.5px; color: #ebd3ad; }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .nav-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #f3dfc1;
+      padding: 11px 12px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 248, 236, 0.08);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(184, 125, 36, 0.35), rgba(143, 36, 29, 0.6));
+      border-color: rgba(223, 168, 70, 0.7);
+      color: #ffe8b8;
+    }
+
+    .sidebar-footer {
+      padding-top: 14px;
+      border-top: 1px dashed rgba(223, 168, 70, 0.3);
+      font-size: 12px;
+      color: #e6cca5;
+    }
+
+    .streak-pill {
+      background: rgba(223, 168, 70, 0.16);
+      border: 1px solid rgba(223, 168, 70, 0.45);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .main-area {
+      padding: 20px 22px;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .topbar h2 {
+      font-size: 23px;
+      color: var(--crimson);
+      letter-spacing: -0.2px;
+    }
+
+    .section-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--wood);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-heading::before {
+      content: "✦";
+      color: var(--bronze);
+      font-size: 14px;
+    }
+
+    .muted { color: var(--muted); font-size: 13.5px; }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--bronze);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 14px;
+    }
+
+    .action-chip {
+      background: var(--bronze-soft);
+      border: 1px solid #e7c98f;
+      color: var(--wood);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .action-chip:hover {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .meal-group {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 9px;
+      overflow: hidden;
+      background: #fffcf7;
+    }
+
+    .meal-group-head {
+      background: linear-gradient(90deg, #f6ebda 0%, #fbf4e8 100%);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--wood);
+    }
+
+    .meal-group-head:hover { background: #efe0c6; }
+
+    .meal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      gap: 10px;
+    }
+
+    .meal-row small { color: var(--muted); display: block; font-size: 12px; }
+
+    .summary-split {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .rings-row {
+      display: flex;
+      justify-content: space-around;
+      gap: 10px;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .ring-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+    .donut {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: conic-gradient(var(--ring-color, var(--crimson)) calc(var(--pct, 0) * 1%), #eadcc7 0);
+      display: grid;
+      place-items: center;
+    }
+
+    .donut-inner {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .donut-inner span { font-size: 10px; font-weight: 500; color: var(--muted); }
+    .ring-label { font-size: 12.5px; font-weight: 700; color: var(--wood); }
+
+    .macro-bar-row { margin-bottom: 10px; }
+    .macro-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: #efe3cf;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .plan-tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .tracker-tile {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: #fffcf7;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tracker-tile.done {
+      background: #eef7f0;
+      border-color: #3f8f5b;
+    }
+
+    .tracker-tile strong { display: block; font-size: 13.5px; color: var(--wood); }
+    .tracker-tile span { font-size: 11.5px; color: var(--muted); }
+
+    .right-rail {
+      padding: 18px 16px;
+      border-left: 1.5px solid var(--border);
+      background: rgba(255, 251, 244, 0.72);
+    }
+
+    .date-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--wood);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--wood);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .water-cups {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      margin: 12px 0;
+    }
+
+    .cup {
+      height: 34px;
+      border: 1.5px solid #c9a978;
+      border-radius: 4px 4px 8px 8px;
+      background: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bronze);
+      transition: all 0.15s ease;
+    }
+
+    .cup.filled {
+      background: linear-gradient(180deg, #f3c874, #b87d24);
+      color: #fff;
+      border-color: var(--bronze);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--wood); }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, var(--crimson), #ad2f26); color: #fff; }
+    .btn-secondary { background: var(--bronze-soft); color: var(--wood); border: 1px solid #e6c78c; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--wood); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .badge-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fffcf7;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-card.locked { opacity: 0.52; }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 140px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fffcf7;
+      margin-top: 10px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .bar-stick {
+      width: 100%;
+      max-width: 34px;
+      background: var(--crimson);
+      border-radius: 6px 6px 0 0;
+      min-height: 6px;
+    }
+
+    .banner {
+      background: var(--bronze-soft);
+      border-left: 4px solid var(--bronze);
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 20, 16, 0.52);
+      display: grid;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      max-width: 580px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1040px) {
+      .app-shell { grid-template-columns: 215px 1fr; }
+      .right-rail { grid-column: 1 / -1; border-left: none; border-top: 1px solid var(--border); }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .summary-split { grid-template-columns: 1fr; }
+      .gate-stepper { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="onboarding-gate" class="gate-wrap">
+    <div class="gate-box">
+      <div class="gate-content">
+        <div class="vn-motif-bar"></div>
+        <div class="gate-header">
+          <div class="brand" style="padding:0;border:none;margin:0">
+            <div class="brand-logo">NC·VN</div>
+            <div>
+              <h1 style="font-size:22px;color:var(--crimson)">NutriCoach Việt Nam</h1>
+              <span class="muted">Đăng ký / Đăng nhập & điền chỉ số cá nhân để bắt đầu</span>
+            </div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:var(--crimson);background:var(--crimson-soft);padding:5px 12px;border-radius:999px">
+            ❖ Trạng thái khởi tạo trống
+          </span>
+        </div>
+
+        <div class="gate-stepper">
+          <div class="gate-step-pill active" id="gate-pill-1">1. Đăng ký / Đăng nhập tài khoản</div>
+          <div class="gate-step-pill" id="gate-pill-2">2. Điền chỉ số thông tin & mục tiêu</div>
+        </div>
+
+        <div id="gate-stage-auth">
+          <div class="auth-switch">
+            <button type="button" class="auth-tab active" id="tab-register" onclick="setAuthMode('register')">Đăng ký tài khoản</button>
+            <button type="button" class="auth-tab" id="tab-login" onclick="setAuthMode('login')">Đăng nhập</button>
+          </div>
+
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+            <div class="form-grid">
+              <div>
+                <label for="auth-email">Email tài khoản *</label>
+                <input type="email" id="auth-email" value="" placeholder="Nhập email" required />
+              </div>
+              <div>
+                <label for="auth-password">Mật khẩu *</label>
+                <input type="password" id="auth-password" value="" placeholder="Tạo hoặc nhập mật khẩu" required />
+              </div>
+              <div id="auth-name-wrap">
+                <label for="auth-fullname">Họ và tên *</label>
+                <input type="text" id="auth-fullname" value="" placeholder="Nhập họ tên" required />
+              </div>
+            </div>
+
+            <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;cursor:pointer">
+                <input type="checkbox" id="toggle-pw-visibility" style="width:auto" onchange="togglePasswordVis(this.checked)" />
+                <span>Hiển thị mật khẩu</span>
+              </label>
+              <span id="auth-feedback" style="font-size:13px;font-weight:600;color:var(--crimson)"></span>
+            </div>
+
+            <p class="muted" id="saved-accounts-hint" style="margin-top:8px;font-size:12px"></p>
+
+            <div style="margin-top:14px;display:flex;justify-content:flex-end">
+              <button type="submit" class="btn btn-primary" id="auth-submit-btn">
+                Đăng ký & lưu mật khẩu →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="gate-stage-metrics" class="hidden">
+          <p class="muted" style="margin-bottom:8px">
+            Vui lòng điền chỉ số cơ thể và mục tiêu của bạn để mở giao diện chính.
+          </p>
+
+          <form id="gate-metrics-form" onsubmit="handleGateMetricsSubmit(event)">
+            <div class="form-grid">
+              <div>
+                <label for="init-gender">Giới tính sinh học *</label>
+                <select id="init-gender" required>
+                  <option value="" selected disabled>-- Chọn giới tính --</option>
+                  <option value="female">Nữ</option>
+                  <option value="male">Nam</option>
+                </select>
+              </div>
+              <div>
+                <label for="init-age">Tuổi *</label>
+                <input type="number" id="init-age" value="" min="14" max="100" placeholder="Nhập tuổi" required />
+              </div>
+              <div>
+                <label for="init-height">Chiều cao (cm) *</label>
+                <input type="number" id="init-height" value="" min="120" max="230" placeholder="Nhập chiều cao" required />
+              </div>
+              <div>
+                <label for="init-weight">Cân nặng hiện tại (kg) *</label>
+                <input type="number" id="init-weight" value="" min="30" max="250" step="0.1" placeholder="Nhập cân nặng" required />
+              </div>
+              <div>
+                <label for="init-bodyfat">Tỷ lệ mỡ cơ thể % (tùy chọn)</label>
+                <input type="number" id="init-bodyfat" value="" min="3" max="70" step="0.5" placeholder="Để trống nếu chưa có" />
+              </div>
+              <div>
+                <label for="init-pal">Mức độ vận động (PAL) *</label>
+                <select id="init-pal" required>
+                  <option value="" selected disabled>-- Chọn mức vận động --</option>
+                  <option value="1.2">1.20 — Ít vận động (văn phòng)</option>
+                  <option value="1.375">1.375 — Nhẹ (tập 1–3 buổi/tuần)</option>
+                  <option value="1.55">1.55 — Vừa (tập 3–5 buổi/tuần)</option>
+                  <option value="1.725">1.725 — Nặng (tập luyện hằng ngày)</option>
+                </select>
+              </div>
+              <div>
+                <label for="init-goal">Mục tiêu *</label>
+                <select id="init-goal" required>
+                  <option value="" selected disabled>-- Chọn mục tiêu --</option>
+                  <option value="lose">Giảm mỡ</option>
+                  <option value="maintain">Giữ cân</option>
+                  <option value="gain">Tăng cơ / Tăng cân</option>
+                </select>
+              </div>
+              <div>
+                <label for="init-pace">Tốc độ mục tiêu *</label>
+                <select id="init-pace" required>
+                  <option value="" selected disabled>-- Chọn tốc độ --</option>
+                  <option value="0.25">0.25 kg / tuần</option>
+                  <option value="0.5">0.5 kg / tuần</option>
+                </select>
+              </div>
+              <div style="grid-column: 1 / -1">
+                <label for="init-allergy">Thực phẩm dị ứng / không ăn (tùy chọn)</label>
+                <input type="text" id="init-allergy" value="" placeholder="Để trống nếu không có" />
+              </div>
+            </div>
+
+            <div style="margin-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+              <button type="button" class="btn btn-outline" onclick="backToAuthStage()">← Quay lại tài khoản</button>
+              <button type="submit" class="btn btn-primary">Vào giao diện chính →</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="main-app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-logo">NC·VN</div>
+          <div>
+            <h1>NutriCoach</h1>
+            <span id="sidebar-user-email">Chưa đăng nhập</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="diary" onclick="switchView('diary')">📔 Nhật ký hằng ngày</button>
+          <button class="nav-item" data-view="planner" onclick="switchView('planner')">🍱 Thực đơn & đi chợ</button>
+          <button class="nav-item" data-view="analytics" onclick="switchView('analytics')">📈 Kế hoạch tháng/năm & AI</button>
+          <button class="nav-item" data-view="onboarding" onclick="switchView('onboarding')">🎯 Hồ sơ & mục tiêu</button>
+          <button class="nav-item" data-view="engagement" onclick="switchView('engagement')">🏅 Nhắc nhở & huy hiệu</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="streak-pill">
+          <strong id="sidebar-streak" style="color:#ffe5a8;display:block">🔥 Chuỗi 0 ngày</strong>
+          <span id="sidebar-goal-tag">Mục tiêu: --</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%" onclick="logoutToGate()">
+          Đăng xuất / Đổi tài khoản
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <section id="view-diary" class="view-panel">
+        <div class="topbar">
+          <div>
+            <h2>Nhật Ký Dinh Dưỡng & Vận Động</h2>
+            <p class="muted" id="diary-subtitle">Chưa có bản ghi nào hôm nay</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary btn-sm" onclick="openQuickModal('food')">+ Món Việt</button>
+            <button class="btn btn-outline btn-sm" onclick="openQuickModal('exercise')">+ Vận động</button>
+          </div>
+        </div>
+
+        <div class="card card-ornament">
+          <div class="vn-motif-bar"></div>
+          <div class="action-bar">
+            <button class="action-chip" onclick="openQuickModal('food')">🍜 MÓN VIỆT (36 MÓN)</button>
+            <button class="action-chip" onclick="openQuickModal('exercise')">🏃 VẬN ĐỘNG</button>
+            <button class="action-chip" onclick="openQuickModal('biometric')">💓 SỐ ĐO</button>
+            <button class="action-chip" onclick="openQuickModal('scan')">📷 QUÉT ẢNH AI</button>
+            <button class="action-chip" onclick="openQuickModal('quick')">⚡ NHẬP NHANH</button>
+          </div>
+          <div id="diary-groups-container"></div>
+        </div>
+
+        <div class="card card-ornament">
+          <div class="summary-split">
+            <div>
+              <div class="section-heading">Tổng Quan Năng Lượng</div>
+              <div class="rings-row">
+                <div class="ring-box">
+                  <div class="donut" id="ring-consumed" style="--pct:0;--ring-color:#8f241d">
+                    <div class="donut-inner"><strong id="val-consumed">0</strong><span>kcal</span></div>
+                  </div>
+                  <span class="ring-label">Đã nạp</span>
+                </div>
+                <div class="ring-box">
+                  <div class="donut" id="ring-expenditure" style="--pct:0;--ring-color:#b87d24">
+                    <div class="donut-inner"><strong id="val-expenditure">0</strong><span>kcal</span></div>
+                  </div>
+                  <span class="ring-label">Tiêu hao</span>
+                </div>
+                <div class="ring-box">
+                  <div class="donut" id="ring-remaining" style="--pct:0;--ring-color:#2f7a4d">
+                    <div class="donut-inner"><strong id="val-remaining">0</strong><span>kcal</span></div>
+                  </div>
+                  <span class="ring-label">Còn lại</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="section-heading">Chỉ Tiêu Macro Hôm Nay</div>
+              <div id="macro-bars-container"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-planner" class="view-panel hidden">
+        <div class="topbar">
+          <div>
+            <h2>Thực Đơn Việt & Danh Sách Đi Chợ</h2>
+            <p class="muted">Khởi tạo thực đơn theo chế độ ăn & hoán đổi món 1 chạm</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="planner-filter" style="width:auto">
+              <option value="all">Chuẩn Việt Nam</option>
+              <option value="eatclean">Eat Clean ít dầu</option>
+              <option value="lowcarb">Giảm tinh bột</option>
+              <option value="veg">Thanh đạm / Chay</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="generateMealPlan()">Tạo thực đơn</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+          <div class="card card-ornament">
+            <div class="section-heading">Thực Đơn Gợi Ý</div>
+            <div id="meal-plan-list"></div>
+          </div>
+          <div class="card card-ornament">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div class="section-heading" style="margin:0">Danh Sách Đi Chợ</div>
+              <button class="btn btn-secondary btn-sm" onclick="syncShoppingFromPlan()">Lấy từ thực đơn</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:10px">
+              <input type="text" id="custom-shop-input" value="" placeholder="Thêm nguyên liệu" />
+              <button class="btn btn-outline btn-sm" onclick="addCustomShop()">Thêm</button>
+            </div>
+            <div id="shopping-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-analytics" class="view-panel hidden">
+        <div class="topbar">
+          <div>
+            <h2>Theo Dõi Kế Hoạch Tháng & Năm</h2>
+            <p class="muted">Bấm vào từng tuần hoặc từng tháng để đánh dấu hoàn thành & cập nhật cân nặng</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="runAdaptiveRecalculation()">Điều chỉnh Calo AI</button>
+        </div>
+
+        <div class="card card-ornament">
+          <div class="section-heading">Theo Dõi Lộ Trình 4 Tuần Trong Tháng</div>
+          <p class="muted" id="month-progress-summary">Đã hoàn thành 0 / 4 tuần</p>
+          <div class="plan-tracker-grid" id="month-tracker-grid"></div>
+        </div>
+
+        <div class="card card-ornament">
+          <div class="section-heading">Theo Dõi Kế Hoạch 12 Tháng Trong Năm</div>
+          <p class="muted" id="year-progress-summary">Đã hoàn thành 0 / 12 tháng</p>
+          <div class="plan-tracker-grid" id="year-tracker-grid"></div>
+        </div>
+
+        <div class="card card-ornament">
+          <div class="section-heading">Biểu Đồ Calo 7 Ngày & Số Đo Cơ Thể</div>
+          <div class="chart-bars" id="weekly-chart"></div>
+          <div class="banner" id="adaptive-report">Chưa có dữ liệu số đo để tổng kết.</div>
+          <div class="form-grid" style="margin-top:14px">
+            <div>
+              <label>Cân nặng (kg)</label>
+              <input type="number" id="bio-weight" value="" step="0.1" placeholder="Nhập cân nặng" />
+            </div>
+            <div>
+              <label>Vòng eo (cm)</label>
+              <input type="number" id="bio-waist" value="" step="0.5" placeholder="Nhập vòng eo" />
+            </div>
+            <div>
+              <label>Vòng hông (cm)</label>
+              <input type="number" id="bio-hip" value="" step="0.5" placeholder="Nhập vòng hông" />
+            </div>
+            <div style="display:flex;align-items:flex-end">
+              <button class="btn btn-primary" style="width:100%" onclick="saveBiometricEntry()">Lưu số đo</button>
+            </div>
+          </div>
+          <div id="biometric-history" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <section id="view-onboarding" class="view-panel hidden">
+        <div class="topbar">
+          <div>
+            <h2>Hồ Sơ Nhân Trắc & Mục Tiêu</h2>
+            <p class="muted">Tự động tính BMR, TDEE, mức calo an toàn & tỷ lệ Macro</p>
+          </div>
+        </div>
+        <div class="card card-ornament">
+          <div class="section-heading">Thông Tin Cơ Thể & Mục Tiêu</div>
+          <div class="form-grid">
+            <div><label>Họ tên</label><input type="text" id="ob-name" value="" /></div>
+            <div><label>Giới tính</label><select id="ob-gender"><option value="female">Nữ</option><option value="male">Nam</option></select></div>
+            <div><label>Tuổi</label><input type="number" id="ob-age" value="" min="14" max="100" /></div>
+            <div><label>Chiều cao (cm)</label><input type="number" id="ob-height" value="" min="120" max="230" /></div>
+            <div><label>Cân nặng (kg)</label><input type="number" id="ob-weight" value="" step="0.1" /></div>
+            <div><label>Mỡ cơ thể %</label><input type="number" id="ob-bodyfat" value="" step="0.5" placeholder="Để trống nếu chưa có" /></div>
+            <div><label>Mức vận động (PAL)</label><select id="ob-pal"><option value="1.2">1.20 — Ít vận động</option><option value="1.375">1.375 — Nhẹ (1–3 buổi/tuần)</option><option value="1.55">1.55 — Vừa (3–5 buổi/tuần)</option><option value="1.725">1.725 — Nặng (hằng ngày)</option></select></div>
+            <div><label>Mục tiêu</label><select id="ob-goal"><option value="lose">Giảm mỡ</option><option value="maintain">Giữ cân</option><option value="gain">Tăng cơ / Tăng cân</option></select></div>
+            <div><label>Tốc độ</label><select id="ob-pace"><option value="0.25">0.25 kg / tuần</option><option value="0.5">0.5 kg / tuần</option></select></div>
+            <div><label>Dị ứng / không ăn</label><input type="text" id="ob-allergy" value="" placeholder="Để trống nếu không có" /></div>
+          </div>
+          <div class="banner" id="ob-formula-preview"></div>
+          <div style="margin-top:14px"><button class="btn btn-primary" onclick="saveOnboarding()">Lưu hồ sơ</button></div>
+        </div>
+      </section>
+
+      <section id="view-engagement" class="view-panel hidden">
+        <div class="topbar">
+          <div>
+            <h2>Nhắc Nhở Thông Minh & Huy Hiệu</h2>
+            <p class="muted">Đặt lịch nhắc và mở khóa huy hiệu theo tiến độ thực tế</p>
+          </div>
+        </div>
+        <div class="card card-ornament">
+          <div class="section-heading">Lịch Nhắc Trong Ngày</div>
+          <div class="form-grid">
+            <div><label>Nhắc bữa trưa</label><input type="time" id="rem-lunch" value="" onchange="saveReminders()" /></div>
+            <div><label>Nhắc bữa tối</label><input type="time" id="rem-dinner" value="" onchange="saveReminders()" /></div>
+            <div><label>Nhắc uống nước</label><select id="rem-water" onchange="saveReminders()"><option value="" selected disabled>-- Chọn chu kỳ --</option><option value="60">Mỗi 60 phút</option><option value="90">Mỗi 90 phút</option><option value="120">Mỗi 2 giờ</option></select></div>
+            <div><label>Nhắc cân đo</label><select id="rem-weigh" onchange="saveReminders()"><option value="" selected disabled>-- Chọn lịch --</option><option value="mon">Thứ 2 hằng tuần</option><option value="daily">Mỗi sáng</option></select></div>
+          </div>
+          <div class="banner" id="reminder-status">Chưa thiết lập khung giờ nhắc.</div>
+        </div>
+        <div class="card card-ornament">
+          <div class="section-heading">Huy Hiệu Thành Tích</div>
+          <div class="badge-grid" id="badges-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right-rail">
+      <div class="card" style="padding:12px 14px">
+        <div class="date-switcher">
+          <button class="icon-btn" onclick="shiftDate(-1)">‹</button>
+          <span id="current-date-label">Hôm nay</span>
+          <button class="icon-btn" onclick="shiftDate(1)">›</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:13px;color:var(--wood)">CHỈ TIÊU HÔM NAY</strong>
+          <button class="btn btn-outline btn-sm" onclick="switchView('onboarding')">Sửa</button>
+        </div>
+        <p class="muted" style="font-size:12px;margin-top:4px" id="rail-target-desc">--</p>
+      </div>
+
+      <div class="card" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:14px;color:var(--wood)">Nước uống</strong>
+          <span class="muted" style="font-size:12px" id="water-header-val">0 / 0 ml</span>
+        </div>
+        <div class="water-cups" id="water-cups-grid"></div>
+        <div class="macro-bar-top"><span>Tiến độ nước</span><span id="water-pct-text">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="water-bar-fill" style="width:0%;background:var(--bronze)"></div></div>
+        <div style="display:flex;gap:6px;margin-top:10px">
+          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="addWaterMl(250)">+ 250 ml</button>
+          <button class="btn btn-outline btn-sm" onclick="resetWaterMl()">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px;background:var(--bronze-soft)">
+        <strong style="font-size:13px;color:var(--crimson)">❖ Trạng thái hôm nay</strong>
+        <p style="font-size:12.5px;color:var(--wood);margin-top:4px" id="smart-coach-note">Chưa có bản ghi bữa ăn hay nước uống hôm nay.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div id="quick-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeQuickModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 id="modal-title" style="font-size:18px;color:var(--crimson)">Kho món ăn Việt Nam</h3>
+        <button class="icon-btn" onclick="closeQuickModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNTS_KEY = "nutricoach_vn_accounts_v4";
+    const SESSION_KEY = "nutricoach_vn_session_v4";
+
+    const VN_FOOD_DB = [
+      { id: "vn01", name: "Phở bò tái chín", region: "Bắc", unit: "1 tô vừa (450g)", kcal: 460, p: 28, c: 58, f: 12, tag: "all", ing: ["Bánh phở", "Thịt bò thăn", "Hành lá", "Gừng"] },
+      { id: "vn02", name: "Bún chả Hà Nội", region: "Bắc", unit: "1 suất vừa", kcal: 540, p: 28, c: 60, f: 19, tag: "all", ing: ["Bún tươi", "Thịt nạc vai", "Đu đủ", "Rau sống"] },
+      { id: "vn03", name: "Bún riêu cua đồng & đậu rán", region: "Bắc", unit: "1 tô vừa", kcal: 470, p: 24, c: 56, f: 16, tag: "all", ing: ["Bún tươi", "Cua đồng", "Cà chua", "Đậu phụ"] },
+      { id: "vn04", name: "Bún thang thanh đạm", region: "Bắc", unit: "1 tô vừa", kcal: 420, p: 26, c: 50, f: 12, tag: "eatclean", ing: ["Bún sợi nhỏ", "Thịt gà xé", "Trứng tráng mỏng", "Rau răm"] },
+      { id: "vn05", name: "Bánh cuốn nhân thịt mộc nhĩ", region: "Bắc", unit: "1 đĩa (6 cuốn)", kcal: 380, p: 17, c: 52, f: 11, tag: "all", ing: ["Bột gạo", "Thịt heo băm", "Mộc nhĩ", "Giá đỗ"] },
+      { id: "vn06", name: "Chả cá Lã Vọng + Bún & thì là", region: "Bắc", unit: "1 phần chuẩn", kcal: 520, p: 34, c: 44, f: 22, tag: "all", ing: ["Cá lăng/cá quả", "Thì là", "Hành hoa", "Bún"] },
+      { id: "vn07", name: "Rau muống luộc + Trứng luộc + Cơm gạo lứt", region: "Bắc", unit: "1 bát cơm + 2 trứng + 150g rau", kcal: 430, p: 21, c: 54, f: 13, tag: "eatclean", ing: ["Rau muống", "Trứng gà", "Gạo lứt"] },
+      { id: "vn08", name: "Canh mồng tơi nấu cua + Cơm trắng", region: "Bắc", unit: "1 bát cơm + 1 tô canh", kcal: 390, p: 19, c: 55, f: 10, tag: "all", ing: ["Rau mồng tơi", "Cua đồng", "Gạo tẻ"] },
+      { id: "vn09", name: "Cháo gà xé nấm hương", region: "Bắc", unit: "1 tô vừa", kcal: 360, p: 25, c: 46, f: 8, tag: "eatclean", ing: ["Gạo tẻ", "Ức gà", "Nấm hương", "Hành ngò"] },
+      { id: "vn10", name: "Đậu hũ non sốt cà chua + Cải ngọt luộc", region: "Bắc", unit: "1 phần thanh đạm", kcal: 310, p: 18, c: 36, f: 10, tag: "veg", ing: ["Đậu hũ non", "Cà chua", "Cải ngọt"] },
+      { id: "vn11", name: "Thịt lợn luộc cà pháo + Bún tươi", region: "Bắc", unit: "1 suất vừa", kcal: 465, p: 25, c: 52, f: 16, tag: "all", ing: ["Thịt ba chỉ nạc", "Cà pháo", "Bún tươi"] },
+      { id: "vn12", name: "Miến trộn lươn / gà xé rau củ", region: "Bắc", unit: "1 tô trộn", kcal: 375, p: 24, c: 48, f: 9, tag: "eatclean", ing: ["Miến dong", "Thịt gà/lươn", "Giá đỗ", "Rau thơm"] },
+      { id: "vn13", name: "Bún bò Huế (ít giò, thêm thịt nạm)", region: "Trung", unit: "1 tô vừa", kcal: 495, p: 30, c: 56, f: 16, tag: "all", ing: ["Bún sợi to", "Thịt bò nạm", "Sả", "Rau sống"] },
+      { id: "vn14", name: "Cơm gà Hội An xé phay (ít dầu)", region: "Trung", unit: "1 đĩa vừa", kcal: 510, p: 32, c: 58, f: 15, tag: "all", ing: ["Gạo thơm", "Thịt gà xé", "Hành tây", "Rau răm"] },
+      { id: "vn15", name: "Cao lầu Hội An (ít nước sốt béo)", region: "Trung", unit: "1 tô vừa", kcal: 485, p: 25, c: 60, f: 15, tag: "all", ing: ["Sợi cao lầu", "Thịt heo nạc", "Rau đắng", "Giá đỗ"] },
+      { id: "vn16", name: "Bún chả cá Nha Trang / Quy Nhơn", region: "Trung", unit: "1 tô vừa", kcal: 410, p: 27, c: 50, f: 10, tag: "eatclean", ing: ["Chả cá hấp", "Bún tươi", "Bí đỏ/bắp cải", "Hành ngò"] },
+      { id: "vn17", name: "Cá thu rim cà chua + Cơm gạo lứt", region: "Trung", unit: "1 khứa cá + 1 bát cơm", kcal: 460, p: 30, c: 48, f: 15, tag: "all", ing: ["Cá thu", "Cà chua", "Gạo lứt"] },
+      { id: "vn18", name: "Mì Quảng tôm thịt (giảm bánh tráng)", region: "Trung", unit: "1 tô vừa", kcal: 505, p: 28, c: 58, f: 17, tag: "all", ing: ["Sợi mì Quảng", "Tôm sú", "Thịt nạc", "Rau cải non"] },
+      { id: "vn19", name: "Canh hến nấu khế / bầu + Cơm trắng", region: "Trung", unit: "1 bát cơm + 1 tô canh", kcal: 385, p: 20, c: 54, f: 9, tag: "all", ing: ["Thịt hến", "Bầu/khế", "Gạo ST25"] },
+      { id: "vn20", name: "Gỏi sứa / Gỏi mực trộn rau thơm", region: "Trung", unit: "1 đĩa gỏi", kcal: 240, p: 22, c: 16, f: 8, tag: "lowcarb", ing: ["Sứa/mực", "Dưa leo", "Rau thơm", "Đậu phộng"] },
+      { id: "vn21", name: "Bánh bèo / Bánh nậm hấp", region: "Trung", unit: "1 phần (6–8 chiếc)", kcal: 330, p: 13, c: 56, f: 6, tag: "all", ing: ["Bột gạo", "Tôm băm", "Hành phi"] },
+      { id: "vn22", name: "Măng tây xào tôm tươi + Khoai lang", region: "Trung", unit: "1 phần", kcal: 365, p: 26, c: 42, f: 9, tag: "eatclean", ing: ["Tôm tươi", "Măng tây", "Khoai lang"] },
+      { id: "vn23", name: "Đậu hũ chiên sả ớt (nồi chiên không dầu) + Rau luộc", region: "Trung", unit: "1 phần", kcal: 340, p: 19, c: 32, f: 14, tag: "veg", ing: ["Đậu phụ", "Sả ớt", "Rau xanh"] },
+      { id: "vn24", name: "Cháo hàu / cháo nghêu hành gừng", region: "Trung", unit: "1 tô vừa", kcal: 320, p: 18, c: 48, f: 6, tag: "eatclean", ing: ["Gạo tẻ", "Hàu/nghêu", "Gừng tươi", "Hành lá"] },
+      { id: "vn25", name: "Cơm tấm sườn nướng & trứng ốp la", region: "Nam", unit: "1 đĩa chuẩn", kcal: 630, p: 34, c: 70, f: 22, tag: "all", ing: ["Gạo tấm", "Sườn heo", "Trứng gà", "Dưa leo"] },
+      { id: "vn26", name: "Canh chua cá lóc / cá hú + Cơm gạo lứt", region: "Nam", unit: "1 tô canh + 1 bát cơm", kcal: 420, p: 26, c: 52, f: 11, tag: "eatclean", ing: ["Cá lóc", "Thơm", "Bạc hà", "Giá đỗ", "Gạo lứt"] },
+      { id: "vn27", name: "Gỏi cuốn tôm thịt (3 cuốn)", region: "Nam", unit: "3 cuốn + nước chấm nhẹ", kcal: 270, p: 18, c: 32, f: 7, tag: "eatclean", ing: ["Bánh tráng", "Tôm luộc", "Thịt nạc", "Bún", "Rau sống"] },
+      { id: "vn28", name: "Cá kho tộ giảm đường + Bí đao luộc", region: "Nam", unit: "1 khứa cá + 150g bí đao", kcal: 350, p: 28, c: 26, f: 14, tag: "lowcarb", ing: ["Cá basa/cá lóc", "Bí đao", "Tiêu xanh", "Hành tím"] },
+      { id: "vn29", name: "Khổ qua nhồi thịt nạc nấu canh", region: "Nam", unit: "1 tô canh (3 quả khổ qua)", kcal: 295, p: 22, c: 18, f: 14, tag: "lowcarb", ing: ["Mướp đắng", "Thịt heo nạc", "Nấm mèo", "Hành lá"] },
+      { id: "vn30", name: "Cơm gạo lứt + Ức gà áp chảo + Bông cải", region: "Nam", unit: "1 phần", kcal: 445, p: 42, c: 45, f: 9, tag: "eatclean", ing: ["Gạo lứt", "Ức gà", "Bông cải xanh"] },
+      { id: "vn31", name: "Salad cá hồi bơ & trứng luộc", region: "Nam", unit: "1 tô lớn", kcal: 410, p: 30, c: 14, f: 25, tag: "lowcarb", ing: ["Cá hồi", "Quả bơ", "Trứng gà", "Xà lách"] },
+      { id: "vn32", name: "Bún nem nướng / bún thịt nướng (ít mỡ hành)", region: "Nam", unit: "1 tô vừa", kcal: 515, p: 27, c: 58, f: 18, tag: "all", ing: ["Bún tươi", "Thịt nướng", "Đồ chua", "Rau sống"] },
+      { id: "vn33", name: "Nấm rơm kho tiêu + Đậu hũ + Cơm lứt", region: "Nam", unit: "1 phần chay", kcal: 395, p: 18, c: 54, f: 11, tag: "veg", ing: ["Nấm rơm", "Đậu phụ", "Gạo lứt", "Tiêu xay"] },
+      { id: "vn34", name: "Khoai lang hấp + 2 trứng gà luộc", region: "Nam", unit: "1 củ vừa (150g) + 2 trứng", kcal: 285, p: 15, c: 34, f: 10, tag: "eatclean", ing: ["Khoai lang", "Trứng gà"] },
+      { id: "vn35", name: "Ổi nữ hoàng / Bưởi da xanh", region: "Nam", unit: "1 phần trái cây (200g)", kcal: 105, p: 2, c: 24, f: 0.5, tag: "all", ing: ["Trái cây tươi"] },
+      { id: "vn36", name: "Sữa chua không đường + Thanh long đỏ", region: "Nam", unit: "1 hộp (100g) + 150g thanh long", kcal: 165, p: 6, c: 26, f: 4, tag: "all", ing: ["Sữa chua không đường", "Thanh long ruột đỏ"] }
+    ];
+
+    const EXERCISE_DB = [
+      { name: "Đi bộ nhanh ngoài trời", kcalPer30m: 140 },
+      { name: "Chạy bộ nhịp độ vừa", kcalPer30m: 280 },
+      { name: "Tập kháng lực / Gym", kcalPer30m: 210 },
+      { name: "Đạp xe / Bơi lội", kcalPer30m: 250 },
+      { name: "Yoga / Giãn cơ phục hồi", kcalPer30m: 100 }
+    ];
+
+    const MONTHS_VN = [
+      "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4",
+      "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8",
+      "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"
+    ];
+
+    function createBlankUserData(account) {
+      return {
+        account: {
+          email: account.email,
+          password: account.password,
+          name: account.name || ""
+        },
+        metricsCompleted: false,
+        dateOffset: 0,
+        streak: 0,
+        profile: {
+          name: account.name || "",
+          gender: "",
+          age: "",
+          height: "",
+          weight: "",
+          bodyFat: "",
+          pal: "",
+          goal: "",
+          pace: "",
+          allergy: ""
+        },
+        waterMl: 0,
+        entries: [],
+        mealPlan: [],
+        shopping: [],
+        biometrics: [],
+        weeklyKcal: [0, 0, 0, 0, 0, 0, 0],
+        monthWeeksDone: [false, false, false, false],
+        yearMonthsDone: Array(12).fill(false),
+        reminders: { lunch: "", dinner: "", water: "", weigh: "" }
+      };
+    }
+
+    function readStorageJson(key, fallback) {
+      try {
+        const fromLocal = localStorage.getItem(key);
+        if (fromLocal) return JSON.parse(fromLocal);
+      } catch {}
+      try {
+        const fromSession = sessionStorage.getItem(key);
+        if (fromSession) return JSON.parse(fromSession);
+      } catch {}
+      return fallback;
+    }
+
+    function writeStorageJson(key, value) {
+      const serialized = JSON.stringify(value);
+      try { localStorage.setItem(key, serialized); } catch {}
+      try { sessionStorage.setItem(key, serialized); } catch {}
+    }
+
+    function readStorageString(key) {
+      try {
+        const v = localStorage.getItem(key);
+        if (v) return v;
+      } catch {}
+      try {
+        const v = sessionStorage.getItem(key);
+        if (v) return v;
+      } catch {}
+      return "";
+    }
+
+    function writeStorageString(key, value) {
+      try {
+        if (value) localStorage.setItem(key, value);
+        else localStorage.removeItem(key);
+      } catch {}
+      try {
+        if (value) sessionStorage.setItem(key, value);
+        else sessionStorage.removeItem(key);
+      } catch {}
+    }
+
+    let memoryAccounts = {};
+    let memorySession = "";
+
+    function loadAccounts() {
+      const parsed = readStorageJson(ACCOUNTS_KEY, null);
+      if (parsed && typeof parsed === "object") {
+        memoryAccounts = parsed;
+      }
+      return memoryAccounts;
+    }
+
+    function saveAccounts(accObj) {
+      memoryAccounts = accObj;
+      writeStorageJson(ACCOUNTS_KEY, accObj);
+      updateSavedAccountsHint();
+    }
+
+    function getSessionEmail() {
+      return memorySession || readStorageString(SESSION_KEY) || "";
+    }
+
+    function setSessionEmail(email) {
+      memorySession = email || "";
+      writeStorageString(SESSION_KEY, email || "");
+    }
+
+    let accounts = loadAccounts();
+    let currentEmail = getSessionEmail();
+    let authMode = "register";
+
+    function updateSavedAccountsHint() {
+      const hint = document.getElementById("saved-accounts-hint");
+      if (!hint) return;
+      const list = Object.keys(accounts);
+      hint.textContent = list.length
+        ? `Tài khoản đã lưu trên phiên trình duyệt này: ${list.join(", ")}`
+        : "Chưa có tài khoản nào được lưu trên phiên trình duyệt này.";
+    }
+
+    function getCurrentUser() {
+      accounts = loadAccounts();
+      currentEmail = getSessionEmail();
+      return currentEmail && accounts[currentEmail] ? accounts[currentEmail] : null;
+    }
+
+    function persistCurrentUser() {
+      if (currentEmail && accounts[currentEmail]) {
+        saveAccounts(accounts);
+      }
+    }
+
+    function togglePasswordVis(show) {
+      document.getElementById("auth-password").type = show ? "text" : "password";
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tab-register").classList.toggle("active", mode === "register");
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      const nameWrap = document.getElementById("auth-name-wrap");
+      const nameInput = document.getElementById("auth-fullname");
+      const submitBtn = document.getElementById("auth-submit-btn");
+      document.getElementById("auth-feedback").textContent = "";
+      updateSavedAccountsHint();
+
+      if (mode === "register") {
+        nameWrap.classList.remove("hidden");
+        nameInput.required = true;
+        submitBtn.textContent = "Đăng ký & lưu mật khẩu →";
+      } else {
+        nameWrap.classList.add("hidden");
+        nameInput.required = false;
+        submitBtn.textContent = "Đăng nhập →";
+      }
+    }
+
+    function showGate(stage) {
+      document.getElementById("onboarding-gate").classList.remove("hidden");
+      document.getElementById("main-app-shell").classList.add("hidden");
+      updateSavedAccountsHint();
+
+      const isAuth = stage === "auth";
+      document.getElementById("gate-stage-auth").classList.toggle("hidden", !isAuth);
+      document.getElementById("gate-stage-metrics").classList.toggle("hidden", isAuth);
+      document.getElementById("gate-pill-1").classList.toggle("active", isAuth);
+      document.getElementById("gate-pill-2").classList.toggle("active", !isAuth);
+    }
+
+    function backToAuthStage() {
+      showGate("auth");
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      accounts = loadAccounts();
+      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const password = document.getElementById("auth-password").value;
+      const fullname = document.getElementById("auth-fullname").value.trim();
+      const feedback = document.getElementById("auth-feedback");
+
+      if (!email || !password) {
+        feedback.textContent = "Vui lòng nhập đầy đủ email và mật khẩu.";
+        return;
+      }
+
+      if (authMode === "register") {
+        if (!fullname) {
+          feedback.textContent = "Vui lòng nhập họ và tên.";
+          return;
+        }
+        if (accounts[email]) {
+          feedback.textContent = "Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.";
+          return;
+        }
+        accounts[email] = createBlankUserData({ email, password, name: fullname });
+        currentEmail = email;
+        setSessionEmail(currentEmail);
+        saveAccounts(accounts);
+        feedback.textContent = "";
+        showGate("metrics");
+      } else {
+        const found = accounts[email];
+        if (!found) {
+          feedback.textContent = "Không tìm thấy tài khoản với email này trên phiên trình duyệt hiện tại.";
+          return;
+        }
+        if (found.password !== password) {
+          feedback.textContent = "Mật khẩu không khớp với mật khẩu đã đăng ký.";
+          return;
+        }
+        currentEmail = email;
+        setSessionEmail(currentEmail);
+        feedback.textContent = "";
+        if (!found.metricsCompleted) {
+          showGate("metrics");
+        } else {
+          enterMainApp();
+        }
+      }
+    }
+
+    function handleGateMetricsSubmit(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) {
+        showGate("auth");
+        return;
+      }
+
+      const gender = document.getElementById("init-gender").value;
+      const age = Number(document.getElementById("init-age").value);
+      const height = Number(document.getElementById("init-height").value);
+      const weight = Number(document.getElementById("init-weight").value);
+      const bodyFatRaw = document.getElementById("init-bodyfat").value;
+      const pal = Number(document.getElementById("init-pal").value);
+      const goal = document.getElementById("init-goal").value;
+      const pace = Number(document.getElementById("init-pace").value);
+      const allergy = document.getElementById("init-allergy").value.trim();
+
+      if (!gender || !age || !height || !weight || !pal || !goal || !pace) return;
+
+      user.profile = {
+        name: user.account.name || "",
+        gender,
+        age,
+        height,
+        weight,
+        bodyFat: bodyFatRaw !== "" ? Number(bodyFatRaw) : "",
+        pal,
+        goal,
+        pace,
+        allergy
+      };
+      user.metricsCompleted = true;
+      if (!Array.isArray(user.monthWeeksDone)) user.monthWeeksDone = [false, false, false, false];
+      if (!Array.isArray(user.yearMonthsDone)) user.yearMonthsDone = Array(12).fill(false);
+
+      persistCurrentUser();
+      enterMainApp();
+    }
+
+    function enterMainApp() {
+      document.getElementById("onboarding-gate").classList.add("hidden");
+      document.getElementById("main-app-shell").classList.remove("hidden");
+      switchView("diary");
+    }
+
+    function logoutToGate() {
+      currentEmail = "";
+      setSessionEmail("");
+      document.getElementById("auth-form").reset();
+      document.getElementById("gate-metrics-form").reset();
+      setAuthMode("login");
+      showGate("auth");
+    }
+
+    function computeMetrics(p) {
+      const w = Number(p.weight) || 0;
+      const h = Number(p.height) || 0;
+      const a = Number(p.age) || 0;
+      const pal = Number(p.pal) || 0;
+
+      if (!w || !h || !a || !pal) {
+        return { bmr: 0, tdee: 0, targetKcal: 0, pGrams: 0, cGrams: 0, fGrams: 0, waterGoal: 0 };
+      }
+
+      const rawBmr = 10 * w + 6.25 * h - 5 * a + (p.gender === "male" ? 5 : -161);
+      const bmr = Math.round(rawBmr);
+      const tdee = Math.round(rawBmr * pal);
+
+      const delta = Number(p.pace) === 0.25 ? 275 : 500;
+      let targetKcal = tdee;
+      if (p.goal === "lose") targetKcal = Math.max(bmr, tdee - delta);
+      if (p.goal === "gain") targetKcal = tdee + Math.round(delta * 0.7);
+
+      const pRatio = p.goal === "lose" ? 0.32 : p.goal === "gain" ? 0.28 : 0.25;
+      const fRatio = 0.25;
+      const pGrams = Math.round((targetKcal * pRatio) / 4);
+      const fGrams = Math.round((targetKcal * fRatio) / 9);
+      const cGrams = Math.max(50, Math.round((targetKcal - pGrams * 4 - fGrams * 9) / 4));
+      const waterGoal = Math.round(w * 35);
+
+      return { bmr, tdee, targetKcal, pGrams, cGrams, fGrams, waterGoal };
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll(".nav-item").forEach(el => {
+        el.classList.toggle("active", el.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view-panel").forEach(el => {
+        el.classList.toggle("hidden", el.id !== `view-${viewName}`);
+      });
+      renderAll();
+    }
+
+    function shiftDate(step) {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.dateOffset += step;
+      const d = new Date();
+      d.setDate(d.getDate() + user.dateOffset);
+      document.getElementById("current-date-label").textContent =
+        user.dateOffset === 0 ? "Hôm nay" : d.toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit" });
+      persistCurrentUser();
+    }
+
+    function renderAll() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const m = computeMetrics(user.profile);
+      const goalNames = { lose: "Giảm mỡ", maintain: "Giữ cân", gain: "Tăng cơ / Tăng cân" };
+
+      document.getElementById("sidebar-user-email").textContent = user.account.email;
+      document.getElementById("sidebar-streak").textContent = `🔥 Chuỗi ${user.streak} ngày`;
+      document.getElementById("sidebar-goal-tag").textContent = `Mục tiêu: ${goalNames[user.profile.goal] || "--"}`;
+      document.getElementById("rail-target-desc").textContent =
+        `Ngân sách: ${m.targetKcal} kcal · BMR: ${m.bmr} kcal`;
+
+      renderDiary(user, m);
+      renderWaterWidget(user, m);
+      renderMealPlan(user);
+      renderShopping(user);
+      renderAnalytics(user, m);
+      renderOnboarding(user, m);
+      renderEngagement(user);
+      persistCurrentUser();
+    }
+
+    function renderDiary(user, m) {
+      const groups = ["Bữa sáng", "Bữa trưa", "Bữa tối", "Bữa phụ", "Vận động"];
+      const container = document.getElementById("diary-groups-container");
+      document.getElementById("diary-subtitle").textContent =
+        user.entries.length ? `${user.entries.length} bản ghi trong ngày` : "Chưa có bản ghi nào hôm nay";
+
+      container.innerHTML = groups.map(g => {
+        const items = user.entries.filter(e => e.group === g);
+        const sumKcal = items.reduce((s, i) => s + Number(i.kcal || 0), 0);
+        return `
+          <div class="meal-group">
+            <div class="meal-group-head" onclick="openQuickModal('${g === "Vận động" ? "exercise" : "food"}', '${g}')">
+              <span>${g} (${items.length})</span>
+              <span>${sumKcal} kcal ＋</span>
+            </div>
+            ${items.map(it => `
+              <div class="meal-row">
+                <div>
+                  <strong>${it.name}</strong>
+                  <small>${it.unit} ${it.kcal > 0 ? `· P ${it.p}g · C ${it.c}g · F ${it.f}g` : ""}</small>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <strong>${it.kcal > 0 ? it.kcal : Math.abs(it.kcal)} kcal</strong>
+                  <button class="btn btn-outline btn-sm" onclick="removeEntry('${it.id}')">✕</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+
+      const foodEntries = user.entries.filter(e => e.kcal > 0);
+      const exerciseKcal = user.entries.filter(e => e.kcal < 0).reduce((s, e) => s + Math.abs(e.kcal), 0);
+      const consumed = foodEntries.reduce((s, e) => s + e.kcal, 0);
+      const totalExpenditure = m.targetKcal + exerciseKcal;
+      const remaining = Math.max(0, totalExpenditure - consumed);
+
+      document.getElementById("val-consumed").textContent = consumed;
+      document.getElementById("val-expenditure").textContent = totalExpenditure;
+      document.getElementById("val-remaining").textContent = remaining;
+
+      document.getElementById("ring-consumed").style.setProperty("--pct", totalExpenditure > 0 ? Math.min(100, Math.round((consumed / totalExpenditure) * 100)) : 0);
+      document.getElementById("ring-expenditure").style.setProperty("--pct", totalExpenditure > 0 ? 100 : 0);
+      document.getElementById("ring-remaining").style.setProperty("--pct", totalExpenditure > 0 ? Math.min(100, Math.round((remaining / totalExpenditure) * 100)) : 0);
+
+      const totP = Math.round(foodEntries.reduce((s, e) => s + Number(e.p || 0), 0));
+      const totC = Math.round(foodEntries.reduce((s, e) => s + Number(e.c || 0), 0));
+      const totF = Math.round(foodEntries.reduce((s, e) => s + Number(e.f || 0), 0));
+
+      const bars = [
+        { label: "Năng lượng", cur: consumed, max: totalExpenditure, unit: "kcal", color: "#8f241d" },
+        { label: "Đạm (Protein)", cur: totP, max: m.pGrams, unit: "g", color: "#2f7a4d" },
+        { label: "Tinh bột (Carbs)", cur: totC, max: m.cGrams, unit: "g", color: "#b87d24" },
+        { label: "Chất béo (Fat)", cur: totF, max: m.fGrams, unit: "g", color: "#c25934" }
+      ];
+
+      document.getElementById("macro-bars-container").innerHTML = bars.map(b => {
+        const pct = b.max > 0 ? Math.min(100, Math.round((b.cur / b.max) * 100)) : 0;
+        return `
+          <div class="macro-bar-row">
+            <div class="macro-bar-top">
+              <span>${b.label}</span>
+              <span>${b.cur} / ${b.max} ${b.unit} (${pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${pct}%;background:${b.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWaterWidget(user, m) {
+      const goal = m.waterGoal || 0;
+      const cupsTotal = 8;
+      const mlPerCup = goal > 0 ? Math.round(goal / cupsTotal) : 250;
+      const filledCups = mlPerCup > 0 ? Math.min(cupsTotal, Math.floor(user.waterMl / mlPerCup)) : 0;
+      const pct = goal > 0 ? Math.min(100, Math.round((user.waterMl / goal) * 100)) : 0;
+
+      document.getElementById("water-header-val").textContent = `${user.waterMl} / ${goal} ml`;
+      document.getElementById("water-pct-text").textContent = `${pct}%`;
+      document.getElementById("water-bar-fill").style.width = `${pct}%`;
+
+      document.getElementById("water-cups-grid").innerHTML = Array.from({ length: cupsTotal }, (_, i) => `
+        <div class="cup ${i < filledCups ? "filled" : ""}" onclick="setWaterCups(${i + 1}, ${mlPerCup})" title="${(i + 1) * mlPerCup} ml">
+          ${i === filledCups ? "+" : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("smart-coach-note").textContent =
+        user.entries.length === 0 && user.waterMl === 0
+          ? "Chưa có bản ghi bữa ăn hay nước uống hôm nay."
+          : `Đã nạp ${user.waterMl}/${goal} ml nước · ${user.entries.length} mục nhật ký.`;
+    }
+
+    function setWaterCups(count, mlPerCup) {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.waterMl = count * mlPerCup;
+      renderAll();
+    }
+
+    function addWaterMl(ml) {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.waterMl += ml;
+      renderAll();
+    }
+
+    function resetWaterMl() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.waterMl = 0;
+      renderAll();
+    }
+
+    function removeEntry(id) {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.entries = user.entries.filter(e => e.id !== id);
+      renderAll();
+    }
+
+    function openQuickModal(type, defaultGroup = "Bữa trưa") {
+      const modal = document.getElementById("quick-modal");
+      const title = document.getElementById("modal-title");
+      const body = document.getElementById("modal-body");
+      modal.classList.remove("hidden");
+
+      if (type === "food") {
+        title.textContent = "Kho 36 món ăn Việt Nam";
+        body.innerHTML = `
+          <div class="form-grid" style="margin-bottom:10px">
+            <div>
+              <label>Bữa ăn</label>
+              <select id="m-group">
+                ${["Bữa sáng", "Bữa trưa", "Bữa tối", "Bữa phụ"].map(g => `<option ${g === defaultGroup ? "selected" : ""}>${g}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label>Vùng miền</label>
+              <select id="m-region" onchange="filterFoodModal()">
+                <option value="all">Tất cả miền</option>
+                <option value="Bắc">Miền Bắc</option>
+                <option value="Trung">Miền Trung</option>
+                <option value="Nam">Miền Nam</option>
+              </select>
+            </div>
+          </div>
+          <input type="text" id="m-search" value="" placeholder="Tìm phở, bún chả, cơm tấm, canh chua, gỏi cuốn..." oninput="filterFoodModal()" style="margin-bottom:10px" />
+          <div id="modal-food-list"></div>
+        `;
+        filterFoodModal();
+      } else if (type === "exercise") {
+        title.textContent = "Ghi nhận Vận động";
+        body.innerHTML = `
+          <div class="form-grid">
+            <div>
+              <label>Bộ môn</label>
+              <select id="ex-select">
+                <option value="" selected disabled>-- Chọn bộ môn --</option>
+                ${EXERCISE_DB.map((ex, idx) => `<option value="${idx}">${ex.name} (~${ex.kcalPer30m} kcal/30p)</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label>Thời gian (phút)</label>
+              <input type="number" id="ex-mins" value="" min="5" max="240" placeholder="Nhập phút" />
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="addExerciseEntry()">Lưu vận động</button>
+        `;
+      } else if (type === "scan") {
+        title.textContent = "Nhận diện món ăn AI";
+        body.innerHTML = `
+          <p class="muted" style="margin-bottom:10px">Tải ảnh món ăn để đối chiếu nhanh:</p>
+          <input type="file" accept="image/*" onchange="simulateAiFoodScan(this)" />
+          <div id="scan-result" style="margin-top:12px"></div>
+        `;
+      } else if (type === "quick") {
+        title.textContent = "Nhập nhanh Calo";
+        body.innerHTML = `
+          <div class="form-grid">
+            <div><label>Bữa ăn</label><select id="qa-group"><option>Bữa sáng</option><option>Bữa trưa</option><option>Bữa tối</option><option>Bữa phụ</option></select></div>
+            <div><label>Tên món</label><input type="text" id="qa-name" value="" placeholder="Nhập tên" /></div>
+            <div><label>Calo (kcal)</label><input type="number" id="qa-kcal" value="" placeholder="Nhập kcal" /></div>
+            <div><label>Đạm (g)</label><input type="number" id="qa-p" value="" placeholder="Nhập gam" /></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="addQuickCalorie()">Thêm vào nhật ký</button>
+        `;
+      } else if (type === "biometric") {
+        closeQuickModal();
+        switchView("analytics");
+      }
+    }
+
+    function closeQuickModal() {
+      document.getElementById("quick-modal").classList.add("hidden");
+    }
+
+    function filterFoodModal() {
+      const q = (document.getElementById("m-search")?.value || "").toLowerCase().trim();
+      const reg = document.getElementById("m-region")?.value || "all";
+      const list = VN_FOOD_DB.filter(f => {
+        const matchReg = reg === "all" || f.region === reg;
+        const matchQ = !q || f.name.toLowerCase().includes(q) || f.ing.join(" ").toLowerCase().includes(q);
+        return matchReg && matchQ;
+      });
+      document.getElementById("modal-food-list").innerHTML = list.map(f => `
+        <div class="meal-row" style="padding:8px 4px">
+          <div>
+            <strong>${f.name}</strong> <span style="font-size:11px;color:var(--bronze);font-weight:700">[${f.region}]</span>
+            <small>${f.unit} · ${f.kcal} kcal (P ${f.p}g · C ${f.c}g · F ${f.f}g)</small>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addVnFood('${f.id}')">+ Thêm</button>
+        </div>
+      `).join("");
+    }
+
+    function addVnFood(id) {
+      const user = getCurrentUser();
+      const f = VN_FOOD_DB.find(x => x.id === id);
+      const group = document.getElementById("m-group")?.value || "Bữa trưa";
+      if (!user || !f) return;
+      user.entries.push({ id: "e_" + Date.now(), group, name: f.name, unit: f.unit, kcal: f.kcal, p: f.p, c: f.c, f: f.f });
+      user.streak = Math.max(user.streak, 1);
+      closeQuickModal();
+      renderAll();
+    }
+
+    function addExerciseEntry() {
+      const user = getCurrentUser();
+      const rawIdx = document.getElementById("ex-select").value;
+      const mins = Number(document.getElementById("ex-mins").value);
+      if (!user || rawIdx === "" || !mins) return;
+      const ex = EXERCISE_DB[Number(rawIdx)];
+      const burned = Math.round((ex.kcalPer30m / 30) * mins);
+      user.entries.push({
+        id: "ex_" + Date.now(),
+        group: "Vận động",
+        name: `${ex.name} (${mins} phút)`,
+        unit: "Tập luyện",
+        kcal: -burned,
+        p: 0, c: 0, f: 0
+      });
+      closeQuickModal();
+      renderAll();
+    }
+
+    function simulateAiFoodScan(input) {
+      if (!input.files || !input.files[0]) return;
+      const sample = VN_FOOD_DB[29];
+      document.getElementById("scan-result").innerHTML = `
+        <div class="banner">
+          <strong>Gợi ý đối chiếu:</strong> ${sample.name} (${sample.unit}) — <strong>${sample.kcal} kcal</strong> (Đạm ${sample.p}g).
+          <div style="margin-top:8px"><button class="btn btn-primary btn-sm" onclick="addVnFood('${sample.id}')">Thêm vào nhật ký</button></div>
+        </div>
+      `;
+    }
+
+    function addQuickCalorie() {
+      const user = getCurrentUser();
+      const group = document.getElementById("qa-group").value;
+      const name = document.getElementById("qa-name").value.trim() || "Món nhập nhanh";
+      const kcal = Number(document.getElementById("qa-kcal").value);
+      const p = Number(document.getElementById("qa-p").value) || 0;
+      if (!user || !kcal) return;
+      user.entries.push({ id: "qa_" + Date.now(), group, name, unit: "Nhập nhanh", kcal, p, c: Math.round(kcal * 0.1), f: Math.round(kcal * 0.03) });
+      closeQuickModal();
+      renderAll();
+    }
+
+    function generateMealPlan() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const mode = document.getElementById("planner-filter")?.value || "all";
+      const allergies = (user.profile.allergy || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+
+      let pool = VN_FOOD_DB.filter(f => {
+        if (allergies.some(a => f.name.toLowerCase().includes(a) || f.ing.join(" ").toLowerCase().includes(a))) return false;
+        if (mode === "all") return true;
+        return f.tag === mode || f.tag === "all";
+      });
+      if (pool.length < 4) pool = VN_FOOD_DB;
+
+      const slots = ["Bữa sáng", "Bữa trưa", "Bữa phụ", "Bữa tối"];
+      user.mealPlan = slots.map((slot, idx) => {
+        const pick = pool[(idx + Math.floor(Math.random() * pool.length)) % pool.length];
+        return { slot, food: pick };
+      });
+      renderAll();
+    }
+
+    function swapPlanItem(slotIndex) {
+      const user = getCurrentUser();
+      if (!user || !user.mealPlan[slotIndex]) return;
+      const current = user.mealPlan[slotIndex].food;
+      const candidates = VN_FOOD_DB.filter(f => f.id !== current.id);
+      candidates.sort((a, b) => Math.abs(a.kcal - current.kcal) - Math.abs(b.kcal - current.kcal));
+      user.mealPlan[slotIndex].food = candidates[0] || current;
+      renderAll();
+    }
+
+    function applyPlanMealToDiary(slotIndex) {
+      const user = getCurrentUser();
+      const item = user?.mealPlan?.[slotIndex];
+      if (!item) return;
+      user.entries.push({
+        id: "pl_" + Date.now(),
+        group: item.slot,
+        name: item.food.name,
+        unit: item.food.unit,
+        kcal: item.food.kcal,
+        p: item.food.p,
+        c: item.food.c,
+        f: item.food.f
+      });
+      switchView("diary");
+    }
+
+    function renderMealPlan(user) {
+      const el = document.getElementById("meal-plan-list");
+      if (!user.mealPlan.length) {
+        el.innerHTML = `<p class="muted">Chưa có thực đơn. Bấm "Tạo thực đơn" để gợi ý từ 36 món Việt.</p>`;
+        return;
+      }
+      el.innerHTML = user.mealPlan.map((item, idx) => `
+        <div class="meal-row" style="flex-wrap:wrap">
+          <div>
+            <span style="font-size:11px;font-weight:700;color:var(--crimson)">${item.slot} · ${item.food.region}</span>
+            <strong style="display:block">${item.food.name}</strong>
+            <small>${item.food.unit} · ${item.food.kcal} kcal · Đạm ${item.food.p}g</small>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-outline btn-sm" onclick="swapPlanItem(${idx})">⇄ Đổi món</button>
+            <button class="btn btn-secondary btn-sm" onclick="applyPlanMealToDiary(${idx})">+ Ghi ăn</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function syncShoppingFromPlan() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const set = new Set(user.shopping.map(s => s.label));
+      user.mealPlan.forEach(m => {
+        (m.food.ing || []).forEach(ing => {
+          if (!set.has(ing)) {
+            set.add(ing);
+            user.shopping.push({ label: ing, done: false });
+          }
+        });
+      });
+      renderAll();
+    }
+
+    function addCustomShop() {
+      const user = getCurrentUser();
+      const input = document.getElementById("custom-shop-input");
+      const val = input.value.trim();
+      if (!user || !val) return;
+      user.shopping.push({ label: val, done: false });
+      input.value = "";
+      renderAll();
+    }
+
+    function renderShopping(user) {
+      const el = document.getElementById("shopping-list");
+      if (!user.shopping.length) {
+        el.innerHTML = `<p class="muted">Danh sách đi chợ trống.</p>`;
+        return;
+      }
+      el.innerHTML = user.shopping.map((s, idx) => `
+        <div class="meal-row">
+          <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;text-decoration:${s.done ? "line-through" : "none"}">
+            <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleShop(${idx})" style="width:auto" />
+            <span>${s.label}</span>
+          </label>
+        </div>
+      `).join("");
+    }
+
+    function toggleShop(idx) {
+      const user = getCurrentUser();
+      if (!user || !user.shopping[idx]) return;
+      user.shopping[idx].done = !user.shopping[idx].done;
+      renderAll();
+    }
+
+    function toggleMonthWeek(wIdx) {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (!Array.isArray(user.monthWeeksDone)) user.monthWeeksDone = [false, false, false, false];
+      user.monthWeeksDone[wIdx] = !user.monthWeeksDone[wIdx];
+      renderAll();
+    }
+
+    function toggleYearMonth(mIdx) {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (!Array.isArray(user.yearMonthsDone)) user.yearMonthsDone = Array(12).fill(false);
+      user.yearMonthsDone[mIdx] = !user.yearMonthsDone[mIdx];
+      renderAll();
+    }
+
+    function renderAnalytics(user, m) {
+      const weeksDone = Array.isArray(user.monthWeeksDone) ? user.monthWeeksDone : [false, false, false, false];
+      const doneWCount = weeksDone.filter(Boolean).length;
+      document.getElementById("month-progress-summary").textContent =
+        `Hoàn thành ${doneWCount} / 4 tuần (${Math.round((doneWCount / 4) * 100)}%)`;
+
+      document.getElementById("month-tracker-grid").innerHTML = [1, 2, 3, 4].map((num, idx) => {
+        const isDone = Boolean(weeksDone[idx]);
+        return `
+          <div class="tracker-tile ${isDone ? "done" : ""}" onclick="toggleMonthWeek(${idx})">
+            <strong>${isDone ? "✓ " : ""}Tuần ${num}</strong>
+            <span>${isDone ? "Đã hoàn thành" : "Chạm để đánh dấu"}</span>
+          </div>
+        `;
+      }).join("");
+
+      const monthsDone = Array.isArray(user.yearMonthsDone) ? user.yearMonthsDone : Array(12).fill(false);
+      const doneMCount = monthsDone.filter(Boolean).length;
+      document.getElementById("year-progress-summary").textContent =
+        `Hoàn thành ${doneMCount} / 12 tháng (${Math.round((doneMCount / 12) * 100)}%)`;
+
+      document.getElementById("year-tracker-grid").innerHTML = MONTHS_VN.map((mName, idx) => {
+        const isDone = Boolean(monthsDone[idx]);
+        return `
+          <div class="tracker-tile ${isDone ? "done" : ""}" onclick="toggleYearMonth(${idx})">
+            <strong>${isDone ? "✓ " : ""}${mName}</strong>
+            <span>${isDone ? "Đã hoàn thành" : "Chạm để đánh dấu"}</span>
+          </div>
+        `;
+      }).join("");
+
+      const days = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+      const todayConsumed = user.entries.filter(e => e.kcal > 0).reduce((s, e) => s + e.kcal, 0);
+      const series = [...(user.weeklyKcal || [0, 0, 0, 0, 0, 0, 0]).slice(0, 6), todayConsumed];
+      const maxVal = Math.max(m.targetKcal || 1, ...series, 1);
+
+      document.getElementById("weekly-chart").innerHTML = series.map((val, i) => {
+        const hPct = Math.max(6, Math.round((val / maxVal) * 100));
+        const over = m.targetKcal > 0 && val > m.targetKcal;
+        return `
+          <div class="bar-col">
+            <strong>${val}</strong>
+            <div class="bar-stick" style="height:${hPct}%;background:${over ? "#b87d24" : "#8f241d"}"></div>
+            <span>${days[i]}</span>
+          </div>
+        `;
+      }).join("");
+
+      const reportEl = document.getElementById("adaptive-report");
+      if (user.biometrics.length >= 2) {
+        const first = Number(user.biometrics[0].weight);
+        const latest = Number(user.biometrics[user.biometrics.length - 1].weight);
+        const diff = (latest - first).toFixed(1);
+        reportEl.innerHTML = `Biến thiên cân nặng: <strong>${diff > 0 ? "+" + diff : diff} kg</strong> (${first} kg → ${latest} kg) · Calo mục tiêu: <strong>${m.targetKcal} kcal/ngày</strong>.`;
+      } else if (user.biometrics.length === 1) {
+        reportEl.innerHTML = `Cân nặng đã lưu: <strong>${user.biometrics[0].weight} kg</strong> · Calo mục tiêu: <strong>${m.targetKcal} kcal/ngày</strong>.`;
+      } else {
+        reportEl.textContent = "Chưa có dữ liệu số đo để tổng kết.";
+      }
+
+      const histEl = document.getElementById("biometric-history");
+      if (!user.biometrics.length) {
+        histEl.innerHTML = `<p class="muted">Chưa có bản ghi số đo.</p>`;
+        return;
+      }
+      histEl.innerHTML = user.biometrics.slice().reverse().map(b => `
+        <div class="meal-row">
+          <strong>${b.date}</strong>
+          <span>Cân nặng: <strong>${b.weight} kg</strong>${b.waist ? ` · Eo: ${b.waist} cm` : ""}${b.hip ? ` · Hông: ${b.hip} cm` : ""}</span>
+        </div>
+      `).join("");
+    }
+
+    function saveBiometricEntry() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const w = parseFloat(document.getElementById("bio-weight").value);
+      const waist = document.getElementById("bio-waist").value;
+      const hip = document.getElementById("bio-hip").value;
+      if (isNaN(w) || w < 30) return;
+
+      user.profile.weight = w;
+      user.biometrics.push({
+        date: new Date().toLocaleDateString("vi-VN"),
+        weight: w,
+        waist: waist !== "" ? parseFloat(waist) : "",
+        hip: hip !== "" ? parseFloat(hip) : ""
+      });
+      document.getElementById("bio-weight").value = "";
+      document.getElementById("bio-waist").value = "";
+      document.getElementById("bio-hip").value = "";
+      renderAll();
+    }
+
+    function runAdaptiveRecalculation() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const m = computeMetrics(user.profile);
+      alert(`Adaptive AI đã tính lại:\n• BMR: ${m.bmr} kcal\n• TDEE: ${m.tdee} kcal\n• Calo mục tiêu: ${m.targetKcal} kcal/ngày`);
+      renderAll();
+    }
+
+    function renderOnboarding(user, m) {
+      const p = user.profile;
+      document.getElementById("ob-name").value = p.name || "";
+      document.getElementById("ob-gender").value = p.gender || "";
+      document.getElementById("ob-age").value = p.age || "";
+      document.getElementById("ob-height").value = p.height || "";
+      document.getElementById("ob-weight").value = p.weight || "";
+      document.getElementById("ob-bodyfat").value = p.bodyFat || "";
+      document.getElementById("ob-pal").value = p.pal ? String(p.pal) : "";
+      document.getElementById("ob-goal").value = p.goal || "";
+      document.getElementById("ob-pace").value = p.pace ? String(p.pace) : "";
+      document.getElementById("ob-allergy").value = p.allergy || "";
+
+      document.getElementById("ob-formula-preview").innerHTML =
+        `BMR: <strong>${m.bmr} kcal</strong> · TDEE: <strong>${m.tdee} kcal</strong> · ` +
+        `Mục tiêu: <strong>${m.targetKcal} kcal/ngày</strong> (Đạm ${m.pGrams}g · Tinh bột ${m.cGrams}g · Chất béo ${m.fGrams}g · Nước ${m.waterGoal}ml).`;
+    }
+
+    function saveOnboarding() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.profile = {
+        name: document.getElementById("ob-name").value.trim(),
+        gender: document.getElementById("ob-gender").value,
+        age: Number(document.getElementById("ob-age").value) || "",
+        height: Number(document.getElementById("ob-height").value) || "",
+        weight: Number(document.getElementById("ob-weight").value) || "",
+        bodyFat: document.getElementById("ob-bodyfat").value !== "" ? Number(document.getElementById("ob-bodyfat").value) : "",
+        pal: Number(document.getElementById("ob-pal").value) || "",
+        goal: document.getElementById("ob-goal").value,
+        pace: Number(document.getElementById("ob-pace").value) || "",
+        allergy: document.getElementById("ob-allergy").value.trim()
+      };
+      renderAll();
+      switchView("diary");
+    }
+
+    function saveReminders() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.reminders = {
+        lunch: document.getElementById("rem-lunch").value,
+        dinner: document.getElementById("rem-dinner").value,
+        water: document.getElementById("rem-water").value,
+        weigh: document.getElementById("rem-weigh").value
+      };
+      renderAll();
+    }
+
+    function renderEngagement(user) {
+      const r = user.reminders || {};
+      document.getElementById("rem-lunch").value = r.lunch || "";
+      document.getElementById("rem-dinner").value = r.dinner || "";
+      document.getElementById("rem-water").value = r.water || "";
+      document.getElementById("rem-weigh").value = r.weigh || "";
+
+      document.getElementById("reminder-status").textContent =
+        (r.lunch || r.dinner || r.water)
+          ? `Trưa: ${r.lunch || "--"} · Tối: ${r.dinner || "--"} · Nước: ${r.water ? r.water + " phút" : "--"}`
+          : "Chưa thiết lập khung giờ nhắc.";
+
+      const badges = [
+        { icon: "🔥", title: "Khởi đầu ghi chép", desc: "Có bản ghi đầu tiên", unlocked: user.entries.length > 0 },
+        { icon: "💧", title: "Bù nước tích cực", desc: "Uống từ 1000 ml trở lên", unlocked: user.waterMl >= 1000 },
+        { icon: "🥩", title: "Hoàn thành mục tiêu", desc: "Đã điền chỉ số & mục tiêu", unlocked: Boolean(user.metricsCompleted) },
+        { icon: "🏆", title: "Cột mốc theo dõi", desc: "Có ít nhất 2 lần cập nhật số đo", unlocked: user.biometrics.length >= 2 }
+      ];
+
+      document.getElementById("badges-container").innerHTML = badges.map(b => `
+        <div class="badge-card ${b.unlocked ? "" : "locked"}">
+          <span style="font-size:26px">${b.icon}</span>
+          <div>
+            <strong style="font-size:13.5px;display:block">${b.title}</strong>
+            <small class="muted">${b.desc}</small>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const activeUser = getCurrentUser();
+    if (!activeUser) {
+      setAuthMode("register");
+      showGate("auth");
+    } else if (!activeUser.metricsCompleted) {
+      showGate("metrics");
+    } else {
+      enterMainApp();
+    }
+  </script>
+</body>
+</html>
