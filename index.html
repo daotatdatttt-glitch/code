@@ -640,6 +640,29 @@
       overflow-y: auto;
     }
 
+    .google-signin-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: #2a1410;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .google-signin-btn:hover { background: #fff8ed; border-color: var(--bronze); }
+    .google-signin-btn:disabled { opacity: .6; cursor: wait; }
+    .google-signin-btn img { width: 19px; height: 19px; }
+    #google-auth-feedback { min-height: 18px; margin-top: 8px; text-align: center; color: var(--crimson); font-size: 12.5px; font-weight: 600; }
+
     .hidden { display: none !important; }
 
     @media (max-width: 1040px) {
@@ -716,6 +739,17 @@
               </button>
             </div>
           </form>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--muted);font-size:12px">
+            <span style="height:1px;flex:1;background:var(--border)"></span>
+            <span>HOẶC</span>
+            <span style="height:1px;flex:1;background:var(--border)"></span>
+          </div>
+          <button type="button" class="google-signin-btn" id="google-signin-btn" onclick="signInWithGoogle()">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+            Tiếp tục với Google
+          </button>
+          <div id="google-auth-feedback" aria-live="polite"></div>
         </div>
 
         <div id="gate-stage-metrics" class="hidden">
@@ -1380,6 +1414,10 @@
     }
 
     function logoutToGate() {
+      // Đăng xuất Firebase nếu phiên hiện tại được xác thực bằng Google.
+      if (window.signOutFirebaseUser) {
+        window.signOutFirebaseUser().catch((error) => console.error("Firebase sign-out:", error));
+      }
       currentEmail = "";
       setSessionEmail("");
       document.getElementById("auth-form").reset();
@@ -2055,6 +2093,108 @@
     } else {
       enterMainApp();
     }
+  </script>
+
+  <!-- Firebase Google Authentication: dùng CDN vì website là HTML/CSS/JS thuần -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPB7RBiR7VZLMdplyAcCH4VaDUs8F-G5Y",
+      authDomain: "nutricoach-131fb.firebaseapp.com",
+      projectId: "nutricoach-131fb",
+      storageBucket: "nutricoach-131fb.firebasestorage.app",
+      messagingSenderId: "332688149323",
+      appId: "1:332688149323:web:823c20bdc640b0b1b336ce",
+      measurementId: "G-FB2M1QLN85"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const firebaseAuth = getAuth(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    const googleButton = document.getElementById("google-signin-btn");
+    const googleFeedback = document.getElementById("google-auth-feedback");
+
+    // Hàm này được gọi sau khi Google xác thực thành công.
+    // Hồ sơ dinh dưỡng cũ theo email sẽ được giữ lại trên trình duyệt hiện tại.
+    window.handleFirebaseGoogleUser = (firebaseUser) => {
+      const email = (firebaseUser.email || "").trim().toLowerCase();
+      if (!email) {
+        googleFeedback.textContent = "Google không trả về địa chỉ email. Vui lòng thử tài khoản khác.";
+        return;
+      }
+
+      accounts = loadAccounts();
+      let appUser = accounts[email];
+      const displayName = firebaseUser.displayName || email.split("@")[0];
+
+      if (!appUser) {
+        appUser = createBlankUserData({ email, password: "", name: displayName });
+      } else {
+        appUser.account = appUser.account || { email, password: "", name: displayName };
+        appUser.account.email = email;
+        appUser.account.name = appUser.account.name || displayName;
+        appUser.profile = appUser.profile || {};
+        appUser.profile.name = appUser.profile.name || appUser.account.name;
+      }
+
+      appUser.account.googleUid = firebaseUser.uid;
+      appUser.account.photoURL = firebaseUser.photoURL || "";
+      accounts[email] = appUser;
+      currentEmail = email;
+      setSessionEmail(email);
+      saveAccounts(accounts);
+      googleFeedback.textContent = "";
+
+      if (!appUser.metricsCompleted) {
+        showGate("metrics");
+      } else {
+        enterMainApp();
+      }
+    };
+
+    window.signInWithGoogle = async () => {
+      googleFeedback.textContent = "";
+      googleButton.disabled = true;
+      googleButton.textContent = "Đang kết nối Google...";
+      try {
+        await setPersistence(firebaseAuth, browserLocalPersistence);
+        const result = await signInWithPopup(firebaseAuth, googleProvider);
+        window.handleFirebaseGoogleUser(result.user);
+      } catch (error) {
+        console.error("Google sign-in error:", error);
+        const messages = {
+          "auth/popup-closed-by-user": "Bạn đã đóng cửa sổ đăng nhập trước khi hoàn tất.",
+          "auth/unauthorized-domain": "Tên miền website chưa được thêm vào Authorized domains trong Firebase.",
+          "auth/popup-blocked": "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép popup rồi thử lại.",
+          "auth/cancelled-popup-request": "Yêu cầu đăng nhập đã bị hủy. Vui lòng thử lại."
+        };
+        googleFeedback.textContent = messages[error.code] || `Đăng nhập chưa thành công: ${error.message || error.code}`;
+      } finally {
+        googleButton.disabled = false;
+        googleButton.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" /> Tiếp tục với Google';
+      }
+    };
+
+    window.signOutFirebaseUser = async () => {
+      if (firebaseAuth.currentUser) await signOut(firebaseAuth);
+    };
+
+    // Khôi phục phiên Google nếu người dùng đã đăng nhập trước đó.
+    onAuthStateChanged(firebaseAuth, (firebaseUser) => {
+      if (firebaseUser) window.handleFirebaseGoogleUser(firebaseUser);
+    });
   </script>
 </body>
 </html>
