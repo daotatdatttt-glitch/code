@@ -1006,6 +1006,40 @@
       *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
     }
 
+
+    /* Công cụ theo dõi nước: bình nước trực quan, có mức tiến độ và nút cộng nhanh. */
+    .water-card { background:linear-gradient(155deg,#fffefa 0%,#f2f8f5 100%); border:1px solid #d7e6df; }
+    .water-card-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .water-title { color:#245d49; font-size:12px; letter-spacing:.08em; font-weight:900; }
+    .water-subtitle { color:#7b887f; font-size:11px; margin-top:3px; }
+    .water-percent { color:#176caa; background:#e4f2fb; border-radius:999px; padding:5px 9px; font-size:12px; font-weight:900; }
+    .water-main { display:flex; align-items:center; justify-content:center; gap:24px; padding:18px 8px 14px; }
+    .water-bottle { position:relative; width:72px; height:126px; flex:none; display:flex; flex-direction:column; align-items:center; }
+    .water-bottle-cap { width:29px; height:12px; border:2px solid #6ba5b6; border-bottom:0; border-radius:6px 6px 0 0; background:#d9edf2; }
+    .water-bottle-glass { position:relative; overflow:hidden; width:66px; height:110px; border:3px solid #7caeb8; border-radius:13px 13px 17px 17px; background:rgba(255,255,255,.7); box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),0 5px 12px rgba(47,103,113,.1); }
+    .water-bottle-fill { position:absolute; left:0; right:0; bottom:0; height:0; background:linear-gradient(180deg,#91d8e8,#39a7c5); transition:height .55s cubic-bezier(.2,.75,.25,1); }
+    .water-bottle-glass strong { position:absolute; z-index:2; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; color:#15536c; font-size:11px; text-shadow:0 1px 3px white; }
+    .water-stats { min-width:0; }
+    .water-stats > strong { display:block; color:#205b49; font-size:27px; line-height:1.1; font-weight:950; }
+    .water-stats > strong small { font-size:13px; }
+    .water-stats > span { display:block; color:#77857b; font-size:11px; margin:3px 0 12px; }
+    .water-goal-line { display:flex; justify-content:space-between; gap:12px; color:#7b857e; font-size:11px; margin-top:6px; }
+    .water-goal-line b { color:#315f50; text-align:right; }
+    .water-progress-track { height:8px; background:#dce9e2; border-radius:99px; overflow:hidden; }
+    .water-progress-fill { height:100%; width:0; background:linear-gradient(90deg,#6dc4d5,#2187a7); border-radius:99px; transition:width .5s ease; }
+    .water-actions-label { color:#526b60; font-size:11px; font-weight:800; margin:14px 0 7px; }
+    .water-quick-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .water-add-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:9px 5px; border:1px solid #c9e0d7; border-radius:10px; background:#fff; color:#24654f; cursor:pointer; }
+    .water-add-btn b { font-size:13px; font-weight:900; }
+    .water-add-btn span { color:#84948b; font-size:10px; }
+    .water-add-btn:hover { border-color:#6aa58c; background:#f0f8f3; transform:translateY(-1px); }
+    .water-custom-row { display:flex; gap:7px; margin-top:8px; }
+    .water-custom-row input { min-width:0; flex:1; width:100%; height:36px; min-height:36px; border:1px solid #d8e4dc; border-radius:9px; padding:0 10px; background:#fff; font-size:12px; }
+    .water-bottom-actions { display:flex; justify-content:space-between; gap:8px; margin-top:8px; }
+    .water-undo-btn,.water-reset-btn { border:0; background:transparent; color:#718178; font-size:10px; padding:5px 0; cursor:pointer; }
+    .water-undo-btn:hover,.water-reset-btn:hover { color:#a04436; text-decoration:underline; }
+    @media(max-width:760px) { .water-main { gap:18px; } .water-bottle { transform:scale(.94); } }
+
   </style>
 </head>
 <body>
@@ -1394,17 +1428,43 @@
         <p class="muted" style="font-size:12px;margin-top:4px" id="rail-target-desc">--</p>
       </div>
 
-      <div class="card" style="padding:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:14px;color:var(--wood)">Nước uống</strong>
-          <span class="muted" style="font-size:12px" id="water-header-val">0 / 0 ml</span>
+      <div class="card water-card" style="padding:15px">
+        <div class="water-card-head">
+          <div>
+            <strong class="water-title">BÌNH NƯỚC HÔM NAY</strong>
+            <div class="water-subtitle">Theo dõi từng lần uống</div>
+          </div>
+          <span class="water-percent" id="water-pct-text">0%</span>
         </div>
-        <div class="water-cups" id="water-cups-grid"></div>
-        <div class="macro-bar-top"><span>Tiến độ nước</span><span id="water-pct-text">0%</span></div>
-        <div class="progress-track"><div class="progress-fill" id="water-bar-fill" style="width:0%;background:var(--bronze)"></div></div>
-        <div style="display:flex;gap:6px;margin-top:10px">
-          <button class="btn btn-secondary btn-sm" style="flex:1" onclick="addWaterMl(250)">+ 250 ml</button>
-          <button class="btn btn-outline btn-sm" onclick="resetWaterMl()">Đặt lại</button>
+        <div class="water-main">
+          <div class="water-bottle" role="img" aria-label="Bình nước thể hiện lượng nước đã uống">
+            <div class="water-bottle-cap"></div>
+            <div class="water-bottle-glass">
+              <div class="water-bottle-fill" id="water-bottle-fill"></div>
+              <span class="water-bottle-wave"></span>
+              <strong id="water-bottle-label">0 ml</strong>
+            </div>
+          </div>
+          <div class="water-stats">
+            <strong id="water-total-label">0 <small>ml</small></strong>
+            <span>Đã uống</span>
+            <div class="water-goal-line"><span>Mục tiêu</span><b id="water-goal-label">0 ml</b></div>
+            <div class="water-goal-line"><span>Còn lại</span><b id="water-left-label">0 ml</b></div>
+          </div>
+        </div>
+        <div class="water-progress-track"><div id="water-bar-fill" class="water-progress-fill"></div></div>
+        <div class="water-actions-label">Thêm lượng nước vừa uống</div>
+        <div class="water-quick-actions">
+          <button class="water-add-btn" onclick="addWaterMl(200)"><b>+ 200 ml</b><span>1 cốc</span></button>
+          <button class="water-add-btn" onclick="addWaterMl(500)"><b>+ 500 ml</b><span>1 chai nhỏ</span></button>
+        </div>
+        <div class="water-custom-row">
+          <input id="water-custom-ml" type="number" min="1" max="3000" step="50" inputmode="numeric" placeholder="Nhập ml khác" aria-label="Lượng nước khác, tính bằng ml">
+          <button class="btn btn-primary btn-sm" onclick="addCustomWater()">Thêm</button>
+        </div>
+        <div class="water-bottom-actions">
+          <button class="water-undo-btn" onclick="addWaterMl(-200)">− Bớt 200 ml</button>
+          <button class="water-reset-btn" onclick="resetWaterMl()">Đặt lại ngày</button>
         </div>
       </div>
 
@@ -1615,7 +1675,8 @@
     }
 
     function getCurrentUser() {
-      accounts = loadAccounts();
+      // Không nạp lại toàn bộ tài khoản ở mỗi lần render: việc đó làm mất
+      // các thay đổi vừa cập nhật nhưng chưa kịp persist.
       currentEmail = getSessionEmail();
       return currentEmail && accounts[currentEmail] ? accounts[currentEmail] : null;
     }
@@ -1927,48 +1988,74 @@
       }).join("");
     }
 
-    function renderWaterWidget(user, m) {
-      const goal = m.waterGoal || 0;
-      const cupsTotal = 8;
-      const mlPerCup = goal > 0 ? Math.round(goal / cupsTotal) : 250;
-      const filledCups = mlPerCup > 0 ? Math.min(cupsTotal, Math.floor(user.waterMl / mlPerCup)) : 0;
-      const pct = goal > 0 ? Math.min(100, Math.round((user.waterMl / goal) * 100)) : 0;
-
-      document.getElementById("water-header-val").textContent = `${user.waterMl} / ${goal} ml`;
-      document.getElementById("water-pct-text").textContent = `${pct}%`;
-      document.getElementById("water-bar-fill").style.width = `${pct}%`;
-
-      document.getElementById("water-cups-grid").innerHTML = Array.from({ length: cupsTotal }, (_, i) => `
-        <div class="cup ${i < filledCups ? "filled" : ""}" onclick="setWaterCups(${i + 1}, ${mlPerCup})" title="${(i + 1) * mlPerCup} ml">
-          ${i === filledCups ? "+" : ""}
-        </div>
-      `).join("");
-
-      document.getElementById("smart-coach-note").textContent =
-        user.entries.length === 0 && user.waterMl === 0
-          ? "Chưa có bản ghi bữa ăn hay nước uống hôm nay."
-          : `Đã nạp ${user.waterMl}/${goal} ml nước · ${user.entries.length} mục nhật ký.`;
+    function getLocalDayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
     }
 
-    function setWaterCups(count, mlPerCup) {
-      const user = getCurrentUser();
-      if (!user) return;
-      user.waterMl = count * mlPerCup;
-      renderAll();
+    function renderWaterWidget(user, m) {
+      const goal = Math.max(0, Number(m.waterGoal) || 0);
+      const today = getLocalDayKey();
+      if (user.waterDate !== today) {
+        user.waterMl = 0;
+        user.waterDate = today;
+      }
+      const total = Math.max(0, Number(user.waterMl) || 0);
+      const pct = goal > 0 ? Math.min(100, Math.round(total / goal * 100)) : 0;
+      const remaining = Math.max(0, goal - total);
+      const fmt = n => Math.round(n).toLocaleString("vi-VN");
+      document.getElementById("water-pct-text").textContent = `${pct}%`;
+      document.getElementById("water-total-label").innerHTML = `${fmt(total)} <small>ml</small>`;
+      document.getElementById("water-goal-label").textContent = `${fmt(goal)} ml`;
+      document.getElementById("water-left-label").textContent = remaining ? `${fmt(remaining)} ml` : "Đã đạt mục tiêu";
+      document.getElementById("water-bottle-label").textContent = `${fmt(total)} ml`;
+      document.getElementById("water-bottle-fill").style.height = `${pct}%`;
+      document.getElementById("water-bar-fill").style.width = `${pct}%`;
+      const bottle = document.querySelector(".water-bottle");
+      if (bottle) bottle.setAttribute("aria-label", `Đã uống ${fmt(total)} ml trên mục tiêu ${fmt(goal)} ml`);
+      const header = document.getElementById("water-header-val");
+      if (header) header.textContent = `${fmt(total)} / ${fmt(goal)} ml`;
+      const note = document.getElementById("smart-coach-note");
+      if (note) note.textContent = user.entries.length === 0 && total === 0
+        ? "Chưa ghi nhận nước uống hôm nay."
+        : `Hôm nay: ${fmt(total)} ml nước · ${user.entries.length} mục nhật ký.`;
     }
 
     function addWaterMl(ml) {
       const user = getCurrentUser();
       if (!user) return;
-      user.waterMl += ml;
+      const amount = Number(ml);
+      if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 3000) return;
+      const today = getLocalDayKey();
+      if (user.waterDate !== today) {
+        user.waterMl = 0;
+        user.waterDate = today;
+      }
+      user.waterMl = Math.max(0, (Number(user.waterMl) || 0) + amount);
+      persistCurrentUser();
       renderAll();
+      if (amount > 0 && typeof showNotice === "function") showNotice(`Đã thêm ${amount.toLocaleString("vi-VN")} ml nước.`);
+    }
+
+    function addCustomWater() {
+      const input = document.getElementById("water-custom-ml");
+      const amount = Number(input?.value);
+      if (!Number.isFinite(amount) || amount < 1 || amount > 3000) {
+        if (typeof showNotice === "function") showNotice("Nhập lượng nước từ 1 đến 3.000 ml.", "warning");
+        return;
+      }
+      addWaterMl(Math.round(amount));
+      if (input) input.value = "";
     }
 
     function resetWaterMl() {
       const user = getCurrentUser();
       if (!user) return;
       user.waterMl = 0;
+      user.waterDate = getLocalDayKey();
+      persistCurrentUser();
       renderAll();
+      if (typeof showNotice === "function") showNotice("Đã đặt lại lượng nước hôm nay.");
     }
 
     function removeEntry(id) {
