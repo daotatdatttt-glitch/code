@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NutriCoach Việt Nam — Dinh Dưỡng Nét Việt & Kế Hoạch Tháng/Năm</title>
+  <title>NutriCoach Việt Nam — Sống khỏe theo nếp Việt</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
@@ -676,9 +676,340 @@
       .summary-split { grid-template-columns: 1fr; }
       .gate-stepper { grid-template-columns: 1fr; }
     }
+
+
+    /* Giao diện Nét Việt: gọn, rõ, ưu tiên nội dung và thao tác thường dùng. */
+    :root {
+      --bg: #f4efe4;
+      --bg-grad: linear-gradient(180deg, #f8f4eb 0%, #eee4d3 100%);
+      --card: #fffdf8;
+      --sidebar-bg: linear-gradient(180deg, #263f35 0%, #1f352d 100%);
+      --text: #29251d;
+      --muted: #716858;
+      --crimson: #9a3428;
+      --crimson-dark: #74271f;
+      --crimson-soft: #f7e9e3;
+      --bronze: #a97832;
+      --gold: #d6b36c;
+      --bronze-soft: #f5eddb;
+      --wood: #3e3428;
+      --border: #e2d7c4;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(54, 45, 31, .055);
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse at 10% 0%, rgba(177, 137, 69, .09), transparent 32%),
+        radial-gradient(ellipse at 95% 8%, rgba(67, 103, 77, .07), transparent 30%),
+        var(--bg-grad);
+      line-height: 1.5;
+    }
+    .app-shell { grid-template-columns: 224px minmax(0, 1fr) 258px; }
+    .sidebar {
+      padding: 20px 13px;
+      border-right: 3px solid var(--gold);
+    }
+    .brand { padding: 5px 7px 15px; gap: 10px; }
+    .brand-logo {
+      border-radius: 50%;
+      background: #d9bd7b;
+      border: 2px solid #f1dfb5;
+      color: #263f35;
+    }
+    .brand h1 { font-size: 18px; letter-spacing: .1px; }
+    .brand span { font-size: 11px; }
+    .nav-list { gap: 5px; }
+    .nav-item {
+      padding: 12px 11px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      border-left: 3px solid transparent;
+    }
+    .nav-item.active {
+      background: rgba(222, 190, 122, .16);
+      border: 1px solid rgba(222, 190, 122, .35);
+      border-left: 3px solid #e0c17e;
+      color: #fff0c9;
+    }
+    .main-area { padding: 25px clamp(16px, 2.2vw, 32px); }
+    .topbar {
+      margin-bottom: 20px;
+      padding: 0 0 15px;
+      border-bottom: 2px solid var(--border);
+      align-items: flex-end;
+    }
+    .topbar h2 {
+      color: #8e3027;
+      font-size: clamp(25px, 2.2vw, 32px);
+      line-height: 1.18;
+      letter-spacing: -.55px;
+      font-weight: 800;
+    }
+    .section-heading {
+      color: #314b3b;
+      font-size: 21px;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .section-heading::before {
+      content: "";
+      width: 5px;
+      height: 24px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #a33b2e 0 50%, #c9a65f 50% 100%);
+      flex: 0 0 5px;
+    }
+    .card {
+      padding: 20px 21px;
+      margin-bottom: 17px;
+      border: 1px solid var(--border);
+      border-top: 3px solid #a77a3c;
+      box-shadow: var(--shadow);
+    }
+    .card-ornament::before { display: none; }
+    .vn-motif-bar {
+      height: 5px;
+      border-radius: 2px;
+      margin-bottom: 15px;
+      background: repeating-linear-gradient(90deg, #9a3428 0 9px, #d7b66f 9px 12px, #31513e 12px 21px, #d7b66f 21px 24px);
+    }
+    .action-bar {
+      gap: 7px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .action-chip {
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      letter-spacing: .15px;
+      background: #f5efdf;
+      border-color: #dfcfad;
+    }
+    .action-chip:hover { background: #f7e9e3; }
+    .right-rail {
+      padding: 20px 13px;
+      background: rgba(250, 247, 239, .78);
+      border-left: 1px solid var(--border);
+    }
+    .right-rail .card { padding: 13px; border-top-width: 2px; }
+    .muted { font-size: 12.5px; }
+    .meal-group { border-radius: 8px; }
+    .meal-group-head { font-size: 13.5px; }
+    .meal-row { font-size: 13px; }
+    .banner { border-left-color: #42634c; background: #eef2e9; }
+    .btn-primary { background: #96372b; }
+    .btn-primary:hover { background: #76291f; }
+    .gate-box { border-color: #d7bd83; border-top-color: #96372b; }
+    .gate-box::after { border-color: rgba(169, 120, 50, .22); }
+    .gate-step-pill { border-radius: 8px; }
+    .auth-tab { border-radius: 8px; }
+    .modal-card { border-color: #d7bd83; }
+    input:focus, select:focus { outline: 2px solid rgba(49, 81, 62, .22); border-color: #55745b; }
+    button { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 205px minmax(0, 1fr); }
+      .right-rail { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border-left: 0; border-top: 1px solid var(--border); }
+      .right-rail .card { margin: 0; }
+    }
+    @media (max-width: 720px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; padding: 12px; }
+      .sidebar > div:first-child { display: flex; flex-direction: column; }
+      .brand { padding-bottom: 10px; margin-bottom: 9px; }
+      .nav-list { display: flex; flex-direction: row; overflow-x: auto; padding-bottom: 5px; }
+      .nav-item { flex: 0 0 auto; width: auto; white-space: nowrap; padding: 9px 11px; }
+      .sidebar-footer { display: flex; align-items: center; gap: 8px; padding-top: 9px; }
+      .streak-pill { margin: 0; flex: 1; padding: 7px 9px; }
+      .sidebar-footer .btn { width: auto !important; }
+      .main-area { padding: 17px 13px; }
+      .topbar { align-items: flex-start; }
+      .topbar h2 { font-size: 25px; }
+      .section-heading { font-size: 19px; }
+      .card { padding: 15px; }
+      .right-rail { display: grid; grid-template-columns: 1fr; }
+      .summary-split { grid-template-columns: 1fr; }
+      .gate-stepper { grid-template-columns: 1fr; }
+    }
+
+
+
+    /* ===== BẢN TINH GỌN: phân cấp rõ, ưu tiên thao tác ===== */
+    :root {
+      --bg: #f5f0e6;
+      --card: #fffefa;
+      --text: #252019;
+      --muted: #71685b;
+      --crimson: #9c3026;
+      --crimson-dark: #74231d;
+      --bronze: #a66b1e;
+      --gold: #d9a441;
+      --green: #286448;
+      --border: #e6dac7;
+      --shadow: 0 10px 28px rgba(55, 38, 20, .075);
+    }
+    body { line-height: 1.48; }
+    .app-shell { grid-template-columns: 226px minmax(0,1fr) 270px; gap: 0; }
+    .sidebar { padding: 16px 12px; }
+    .brand { margin-bottom: 20px; }
+    .brand h1 { font-size: 19px; font-weight: 900; letter-spacing: -.35px; }
+    .nav-list { display:grid; gap:7px; }
+    .nav-item {
+      min-height: 46px; padding: 11px 13px; border-radius: 12px;
+      border: 1px solid transparent; font-size: 13px; font-weight: 800;
+      text-align:left; transition: .18s ease;
+    }
+    .nav-item:hover { background:rgba(255,248,236,.12); border-color:rgba(223,168,70,.35); transform:translateX(2px); }
+    .nav-item.active { background:#f6e5c7; color:#74231d; border-color:#d9a441; box-shadow:inset 4px 0 #a12f25; }
+    .main-area { min-width:0; padding:22px clamp(14px,2.2vw,30px); }
+    .view-panel { max-width: 1240px; margin:0 auto; }
+    .topbar { margin-bottom:18px; align-items:flex-end; }
+    .topbar h2, .topbar h1 { font-size:clamp(25px,2.5vw,34px); font-weight:900; letter-spacing:-.7px; color:#74231d; line-height:1.15; }
+    .topbar p, #diary-subtitle { color:#71685b; font-size:13px; font-weight:600; }
+    .card {
+      background:var(--card); border:1px solid var(--border); border-radius:18px;
+      box-shadow:var(--shadow); padding:clamp(15px,1.8vw,22px); margin-bottom:16px;
+    }
+    .section-heading { color:#74231d; font-size:19px; line-height:1.25; font-weight:900; letter-spacing:-.35px; margin-bottom:13px; }
+    .section-heading::after { content:""; display:block; width:38px; height:3px; margin-top:7px; border-radius:4px; background:linear-gradient(90deg,#9c3026,#d9a441); }
+    .action-bar { display:flex; flex-wrap:wrap; gap:9px; margin:12px 0 16px; }
+    .btn { font-weight:800; border-radius:11px; }
+    .btn-primary { background:linear-gradient(135deg,#9c3026,#74231d); box-shadow:0 5px 12px rgba(116,35,29,.17); }
+    .btn-secondary { background:#286448; color:#fff; }
+    .btn-outline { border:1px solid #cdbb9f; color:#74231d; background:#fffaf1; }
+    .meal-group {
+      border:1px solid #e8ddcc; border-radius:16px; padding:14px; margin:13px 0;
+      background:linear-gradient(145deg,#fffefa,#fbf5e9);
+    }
+    .meal-group-head {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:0 0 11px; margin-bottom:10px; border-bottom:1px solid #eadcc8;
+      color:#74231d; font-size:15px; font-weight:900; cursor:pointer;
+    }
+    .meal-group-head span:last-child { color:#286448; background:#eaf3ec; padding:5px 9px; border-radius:9px; font-size:12px; }
+    /* Các món chuyển thành thẻ độc lập, không còn dải hàng ngang dài */
+    #diary-groups-container .meal-group { display:block; }
+    #diary-groups-container .meal-row,
+    #meal-plan-list .meal-row,
+    #biometric-history .meal-row {
+      display:flex; flex-direction:column; align-items:stretch; gap:10px;
+      padding:12px; margin:8px 0; border:1px solid #eee3d3; border-radius:13px;
+      background:#fff; box-shadow:0 3px 10px rgba(55,38,20,.035);
+    }
+    #diary-groups-container .meal-row > div:first-child,
+    #meal-plan-list .meal-row > div:first-child { min-width:0; }
+    #diary-groups-container .meal-row strong,
+    #meal-plan-list .meal-row strong { color:#30251d; font-size:14px; font-weight:900; }
+    #diary-groups-container .meal-row small,
+    #meal-plan-list .meal-row small { display:block; margin-top:4px; color:#756b5e; font-size:12px; font-weight:600; }
+    #diary-groups-container .meal-row > div:last-child,
+    #meal-plan-list .meal-row > div:last-child { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    #diary-groups-container .meal-row > div:last-child > strong { color:#9c3026; font-size:15px; }
+    #meal-plan-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    #meal-plan-list .meal-row { margin:0; min-width:0; }
+    #meal-plan-list .meal-row > div:last-child { flex-wrap:wrap; }
+    #shopping-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #shopping-list .meal-row { margin:0; padding:10px 12px; border:1px solid #e9dece; border-radius:11px; background:#fffefa; }
+    #shopping-list label { font-weight:700; font-size:13px; color:#34291f; }
+    #shopping-list input[type=checkbox] { accent-color:#286448; width:17px !important; height:17px; }
+    #macro-bars-container { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+    .macro-bar-row { padding:12px; border:1px solid #e9dece; border-radius:13px; background:#fffefa; }
+    .macro-bar-top { font-size:12px; font-weight:800; color:#514438; gap:8px; }
+    .macro-bar-top span:last-child { color:#9c3026; font-weight:900; text-align:right; }
+    .progress-track { height:9px; border-radius:99px; background:#eee6da; overflow:hidden; }
+    .progress-fill { border-radius:99px; }
+    .summary-split { gap:18px; }
+    .rings-row { gap:10px; }
+    .ring-box { background:#fffaf1; border:1px solid #eadcc8; border-radius:14px; padding:10px 6px; }
+    .donut-inner strong { font-size:19px; font-weight:900; }
+    .right-rail { padding:18px 14px 18px 0; }
+    .right-rail .card { border-radius:15px; }
+    .right-rail strong { font-weight:900 !important; }
+    .plan-tracker-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+    .tracker-tile { border-radius:13px; border:1px solid #e5d7c3; background:#fffaf1; padding:13px 8px; font-weight:800; }
+    .tracker-tile.done { background:#e8f2e9; border-color:#7fa88b; color:#205b3c; }
+    .badge-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:10px; }
+    .gate-box { border-radius:22px; }
+    .gate-box h2, .gate-box h3 { color:#74231d; font-weight:900; }
+    label { color:#514438; font-weight:800; }
+    input, select, textarea { border-radius:10px !important; border-color:#d9cbb7 !important; }
+    input:focus, select:focus, textarea:focus { outline:2px solid rgba(156,48,38,.18); border-color:#9c3026 !important; }
+    @media (max-width:1120px) {
+      .app-shell { grid-template-columns:205px minmax(0,1fr); }
+      .right-rail { grid-column:2; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:0 18px 18px; }
+      .right-rail .card { margin:0; }
+    }
+    @media (max-width:760px) {
+      .app-shell { display:flex; flex-direction:column; }
+      .sidebar { position:sticky; top:0; z-index:20; height:auto; padding:8px 10px; border-right:0; border-bottom:2px solid var(--gold); }
+      .sidebar > div:first-child { display:flex; align-items:center; gap:10px; }
+      .brand { border:0; padding:2px 5px; margin:0; min-width:125px; }
+      .brand-logo { width:34px; height:34px; }
+      .brand h1 { font-size:14px; }
+      .brand span, .sidebar-footer { display:none; }
+      .nav-list { display:flex; overflow-x:auto; gap:6px; padding:4px 0 2px; }
+      .nav-item { white-space:nowrap; min-height:37px; padding:8px 10px; font-size:11px; }
+      .main-area { padding:15px 12px; }
+      .right-rail { display:grid; grid-template-columns:1fr 1fr; padding:0 12px 14px; }
+      .right-rail .card:last-child { grid-column:1/-1; }
+      #meal-plan-list, #shopping-list, #macro-bars-container { grid-template-columns:1fr; }
+      .plan-tracker-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .summary-split { display:block; }
+      .summary-split > div + div { margin-top:18px; }
+      .rings-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .ring-box { min-width:0; }
+    }
+
+
+    /* Hoàn thiện trải nghiệm: chuyển động tiết chế, trạng thái rõ ràng, dễ dùng trên màn hình nhỏ. */
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    button, input, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(166, 107, 30, .42); outline-offset: 2px;
+    }
+    .view-panel { animation: view-enter .28s ease both; }
+    @keyframes view-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .card, .meal-group, .tracker-tile, .badge-card, .action-chip, .btn {
+      transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease, background-color .2s ease;
+    }
+    .card:hover { box-shadow: 0 13px 32px rgba(55, 38, 20, .09); }
+    .action-chip:hover, .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:active, .action-chip:active { transform: translateY(0) scale(.985); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .diary-empty { display:grid; justify-items:center; text-align:center; gap:7px; padding:28px 16px; border:1px dashed #d8c8ae; border-radius:15px; background:linear-gradient(145deg,#fffdf8,#f8f1e5); color:#514438; }
+    .diary-empty-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#eaf2e9; color:#286448; font-size:26px; font-weight:500; }
+    .diary-empty strong { color:#74231d; font-size:15px; font-weight:900; }
+    .diary-empty p { max-width:360px; color:#71685b; font-size:12.5px; }
+    .scan-preview { display:flex; align-items:center; gap:13px; padding:10px; margin-bottom:12px; border:1px solid var(--border); border-radius:13px; background:#fffdf8; }
+    .scan-preview img { width:88px; height:88px; object-fit:cover; border-radius:10px; }
+    .scan-preview strong { display:block; color:#286448; font-weight:900; }
+    .app-notice { position:fixed; z-index:1000; top:18px; right:18px; max-width:min(420px,calc(100vw - 36px)); padding:12px 16px; border:1px solid #9ab6a0; border-left:4px solid #286448; border-radius:12px; background:#f4fbf4; color:#214b32; font-size:13px; font-weight:700; box-shadow:0 12px 34px rgba(26,48,32,.18); opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .22s ease,transform .22s ease; }
+    .app-notice.visible { opacity:1; transform:translateY(0); }
+    .app-notice[data-tone="warning"] { background:#fff8e9; border-color:#d7ad58; border-left-color:#a66b1e; color:#704719; }
+    .meal-row button { min-height:34px; }
+    input, select, textarea { min-height:40px; }
+    .modal-card { max-height:min(88vh,760px); overflow:auto; overscroll-behavior:contain; }
+    @media (max-width:760px) {
+      .topbar { flex-wrap:wrap; gap:12px; }
+      .topbar > div:last-child { width:100%; }
+      .topbar > div:last-child .btn { flex:1; }
+      .action-chip { min-height:38px; }
+      .meal-group { padding:11px; }
+      .right-rail { gap:9px; }
+      .app-notice { top:auto; bottom:14px; right:12px; max-width:calc(100vw - 24px); }
+      .modal-card { width:calc(100vw - 20px); max-width:560px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+    }
+
   </style>
 </head>
 <body>
+  <div id="app-notice" class="app-notice" role="status" aria-live="polite"></div>
   <div id="onboarding-gate" class="gate-wrap">
     <div class="gate-box">
       <div class="gate-content">
@@ -688,11 +1019,11 @@
             <div class="brand-logo">NC·VN</div>
             <div>
               <h1 style="font-size:22px;color:var(--crimson)">NutriCoach Việt Nam</h1>
-              <span class="muted">Đăng ký / Đăng nhập & điền chỉ số cá nhân để bắt đầu</span>
+              <span class="muted">Đăng nhập và thiết lập hồ sơ sức khỏe</span>
             </div>
           </div>
           <span style="font-size:12px;font-weight:700;color:var(--crimson);background:var(--crimson-soft);padding:5px 12px;border-radius:999px">
-            ❖ Trạng thái khởi tạo trống
+            HỒ SƠ MỚI
           </span>
         </div>
 
@@ -754,7 +1085,7 @@
 
         <div id="gate-stage-metrics" class="hidden">
           <p class="muted" style="margin-bottom:8px">
-            Vui lòng điền chỉ số cơ thể và mục tiêu của bạn để mở giao diện chính.
+            Điền thông tin cơ thể và mục tiêu để bắt đầu.
           </p>
 
           <form id="gate-metrics-form" onsubmit="handleGateMetricsSubmit(event)">
@@ -838,11 +1169,11 @@
         </div>
 
         <nav class="nav-list">
-          <button class="nav-item active" data-view="diary" onclick="switchView('diary')">📔 Nhật ký hằng ngày</button>
-          <button class="nav-item" data-view="planner" onclick="switchView('planner')">🍱 Thực đơn & đi chợ</button>
-          <button class="nav-item" data-view="analytics" onclick="switchView('analytics')">📈 Kế hoạch tháng/năm & AI</button>
-          <button class="nav-item" data-view="onboarding" onclick="switchView('onboarding')">🎯 Hồ sơ & mục tiêu</button>
-          <button class="nav-item" data-view="engagement" onclick="switchView('engagement')">🏅 Nhắc nhở & huy hiệu</button>
+          <button class="nav-item active" data-view="diary" onclick="switchView('diary')">📔 Nhật ký hôm nay</button>
+          <button class="nav-item" data-view="planner" onclick="switchView('planner')">🍱 Bữa ăn & đi chợ</button>
+          <button class="nav-item" data-view="analytics" onclick="switchView('analytics')">📈 Lộ trình tháng & năm</button>
+          <button class="nav-item" data-view="onboarding" onclick="switchView('onboarding')">🎯 Hồ sơ của tôi</button>
+          <button class="nav-item" data-view="engagement" onclick="switchView('engagement')">🏅 Nhắc nhở & thành tích</button>
         </nav>
       </div>
 
@@ -861,7 +1192,7 @@
       <section id="view-diary" class="view-panel">
         <div class="topbar">
           <div>
-            <h2>Nhật Ký Dinh Dưỡng & Vận Động</h2>
+            <h2>Nhật ký hôm nay</h2>
             <p class="muted" id="diary-subtitle">Chưa có bản ghi nào hôm nay</p>
           </div>
           <div style="display:flex;gap:8px">
@@ -876,7 +1207,7 @@
             <button class="action-chip" onclick="openQuickModal('food')">🍜 MÓN VIỆT (36 MÓN)</button>
             <button class="action-chip" onclick="openQuickModal('exercise')">🏃 VẬN ĐỘNG</button>
             <button class="action-chip" onclick="openQuickModal('biometric')">💓 SỐ ĐO</button>
-            <button class="action-chip" onclick="openQuickModal('scan')">📷 QUÉT ẢNH AI</button>
+            <button class="action-chip" onclick="openQuickModal('scan')">📷 ĐỐI CHIẾU ẢNH</button>
             <button class="action-chip" onclick="openQuickModal('quick')">⚡ NHẬP NHANH</button>
           </div>
           <div id="diary-groups-container"></div>
@@ -885,7 +1216,7 @@
         <div class="card card-ornament">
           <div class="summary-split">
             <div>
-              <div class="section-heading">Tổng Quan Năng Lượng</div>
+              <div class="section-heading">Năng lượng hôm nay</div>
               <div class="rings-row">
                 <div class="ring-box">
                   <div class="donut" id="ring-consumed" style="--pct:0;--ring-color:#8f241d">
@@ -908,7 +1239,7 @@
               </div>
             </div>
             <div>
-              <div class="section-heading">Chỉ Tiêu Macro Hôm Nay</div>
+              <div class="section-heading">Dinh dưỡng đã nạp</div>
               <div id="macro-bars-container"></div>
             </div>
           </div>
@@ -918,8 +1249,8 @@
       <section id="view-planner" class="view-panel hidden">
         <div class="topbar">
           <div>
-            <h2>Thực Đơn Việt & Danh Sách Đi Chợ</h2>
-            <p class="muted">Khởi tạo thực đơn theo chế độ ăn & hoán đổi món 1 chạm</p>
+            <h2>Bữa cơm Việt & Đi chợ</h2>
+            <p class="muted">Món Việt theo chế độ ăn · Đổi món nhanh</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <select id="planner-filter" style="width:auto">
@@ -953,26 +1284,26 @@
       <section id="view-analytics" class="view-panel hidden">
         <div class="topbar">
           <div>
-            <h2>Theo Dõi Kế Hoạch Tháng & Năm</h2>
-            <p class="muted">Bấm vào từng tuần hoặc từng tháng để đánh dấu hoàn thành & cập nhật cân nặng</p>
+            <h2>Lộ trình tháng & năm</h2>
+            <p class="muted">Đánh dấu tiến độ và cập nhật cân nặng theo từng giai đoạn</p>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="runAdaptiveRecalculation()">Điều chỉnh Calo AI</button>
+          <button class="btn btn-primary btn-sm" onclick="runAdaptiveRecalculation()">Điều chỉnh chỉ tiêu</button>
         </div>
 
         <div class="card card-ornament">
-          <div class="section-heading">Theo Dõi Lộ Trình 4 Tuần Trong Tháng</div>
+          <div class="section-heading">Tiến độ 4 tuần</div>
           <p class="muted" id="month-progress-summary">Đã hoàn thành 0 / 4 tuần</p>
           <div class="plan-tracker-grid" id="month-tracker-grid"></div>
         </div>
 
         <div class="card card-ornament">
-          <div class="section-heading">Theo Dõi Kế Hoạch 12 Tháng Trong Năm</div>
+          <div class="section-heading">Tiến độ cả năm</div>
           <p class="muted" id="year-progress-summary">Đã hoàn thành 0 / 12 tháng</p>
           <div class="plan-tracker-grid" id="year-tracker-grid"></div>
         </div>
 
         <div class="card card-ornament">
-          <div class="section-heading">Biểu Đồ Calo 7 Ngày & Số Đo Cơ Thể</div>
+          <div class="section-heading">Calo và thay đổi cơ thể</div>
           <div class="chart-bars" id="weekly-chart"></div>
           <div class="banner" id="adaptive-report">Chưa có dữ liệu số đo để tổng kết.</div>
           <div class="form-grid" style="margin-top:14px">
@@ -999,12 +1330,12 @@
       <section id="view-onboarding" class="view-panel hidden">
         <div class="topbar">
           <div>
-            <h2>Hồ Sơ Nhân Trắc & Mục Tiêu</h2>
-            <p class="muted">Tự động tính BMR, TDEE, mức calo an toàn & tỷ lệ Macro</p>
+            <h2>Hồ sơ sức khỏe</h2>
+            <p class="muted">Chỉ số cơ thể và nhu cầu dinh dưỡng</p>
           </div>
         </div>
         <div class="card card-ornament">
-          <div class="section-heading">Thông Tin Cơ Thể & Mục Tiêu</div>
+          <div class="section-heading">Hồ sơ sức khỏe</div>
           <div class="form-grid">
             <div><label>Họ tên</label><input type="text" id="ob-name" value="" /></div>
             <div><label>Giới tính</label><select id="ob-gender"><option value="female">Nữ</option><option value="male">Nam</option></select></div>
@@ -1025,12 +1356,12 @@
       <section id="view-engagement" class="view-panel hidden">
         <div class="topbar">
           <div>
-            <h2>Nhắc Nhở Thông Minh & Huy Hiệu</h2>
-            <p class="muted">Đặt lịch nhắc và mở khóa huy hiệu theo tiến độ thực tế</p>
+            <h2>Nhắc nhở & thành tích</h2>
+            <p class="muted">Lịch nhắc và thành tích của bạn</p>
           </div>
         </div>
         <div class="card card-ornament">
-          <div class="section-heading">Lịch Nhắc Trong Ngày</div>
+          <div class="section-heading">Lịch sinh hoạt</div>
           <div class="form-grid">
             <div><label>Nhắc bữa trưa</label><input type="time" id="rem-lunch" value="" onchange="saveReminders()" /></div>
             <div><label>Nhắc bữa tối</label><input type="time" id="rem-dinner" value="" onchange="saveReminders()" /></div>
@@ -1040,7 +1371,7 @@
           <div class="banner" id="reminder-status">Chưa thiết lập khung giờ nhắc.</div>
         </div>
         <div class="card card-ornament">
-          <div class="section-heading">Huy Hiệu Thành Tích</div>
+          <div class="section-heading">Dấu mốc của bạn</div>
           <div class="badge-grid" id="badges-container"></div>
         </div>
       </section>
@@ -1057,7 +1388,7 @@
 
       <div class="card" style="padding:14px">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:13px;color:var(--wood)">CHỈ TIÊU HÔM NAY</strong>
+          <strong style="font-size:13px;color:var(--wood)">MỤC TIÊU HÔM NAY</strong>
           <button class="btn btn-outline btn-sm" onclick="switchView('onboarding')">Sửa</button>
         </div>
         <p class="muted" style="font-size:12px;margin-top:4px" id="rail-target-desc">--</p>
@@ -1078,7 +1409,7 @@
       </div>
 
       <div class="card" style="padding:14px;background:var(--bronze-soft)">
-        <strong style="font-size:13px;color:var(--crimson)">❖ Trạng thái hôm nay</strong>
+        <strong style="font-size:13px;color:var(--crimson)">Hôm nay</strong>
         <p style="font-size:12.5px;color:var(--wood);margin-top:4px" id="smart-coach-note">Chưa có bản ghi bữa ăn hay nước uống hôm nay.</p>
       </div>
     </aside>
@@ -1097,6 +1428,24 @@
   <script>
     const ACCOUNTS_KEY = "nutricoach_vn_accounts_v4";
     const SESSION_KEY = "nutricoach_vn_session_v4";
+
+    // Mã hóa nội dung người dùng nhập trước khi đưa vào HTML.
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[ch]);
+    }
+
+    let noticeTimer;
+    function showNotice(message, tone = "success") {
+      const notice = document.getElementById("app-notice");
+      if (!notice) return;
+      notice.textContent = message;
+      notice.dataset.tone = tone;
+      notice.classList.add("visible");
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => notice.classList.remove("visible"), 3200);
+    }
 
     const VN_FOOD_DB = [
       { id: "vn01", name: "Phở bò tái chín", region: "Bắc", unit: "1 tô vừa (450g)", kcal: 460, p: 28, c: 58, f: 12, tag: "all", ing: ["Bánh phở", "Thịt bò thăn", "Hành lá", "Gừng"] },
@@ -1505,8 +1854,9 @@
       document.getElementById("diary-subtitle").textContent =
         user.entries.length ? `${user.entries.length} bản ghi trong ngày` : "Chưa có bản ghi nào hôm nay";
 
-      container.innerHTML = groups.map(g => {
-        const items = user.entries.filter(e => e.group === g);
+      const visibleGroups = groups.map(g => ({ name: g, items: user.entries.filter(e => e.group === g) }))
+        .filter(group => group.items.length);
+      container.innerHTML = visibleGroups.length ? visibleGroups.map(({ name: g, items }) => {
         const sumKcal = items.reduce((s, i) => s + Number(i.kcal || 0), 0);
         return `
           <div class="meal-group">
@@ -1517,8 +1867,8 @@
             ${items.map(it => `
               <div class="meal-row">
                 <div>
-                  <strong>${it.name}</strong>
-                  <small>${it.unit} ${it.kcal > 0 ? `· P ${it.p}g · C ${it.c}g · F ${it.f}g` : ""}</small>
+                  <strong>${escapeHTML(it.name)}</strong>
+                  <small>${escapeHTML(it.unit)} ${it.kcal > 0 ? `· P ${Number(it.p) || 0}g · C ${Number(it.c) || 0}g · F ${Number(it.f) || 0}g` : ""}</small>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px">
                   <strong>${it.kcal > 0 ? it.kcal : Math.abs(it.kcal)} kcal</strong>
@@ -1528,7 +1878,13 @@
             `).join("")}
           </div>
         `;
-      }).join("");
+      }).join("") : `
+        <div class="diary-empty">
+          <span class="diary-empty-mark">＋</span>
+          <strong>Hôm nay chưa có ghi chép</strong>
+          <p>Thêm món ăn hoặc vận động để theo dõi tiến trình trong ngày.</p>
+        </div>
+      `;
 
       const foodEntries = user.entries.filter(e => e.kcal > 0);
       const exerciseKcal = user.entries.filter(e => e.kcal < 0).reduce((s, e) => s + Math.abs(e.kcal), 0);
@@ -1671,10 +2027,10 @@
           <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="addExerciseEntry()">Lưu vận động</button>
         `;
       } else if (type === "scan") {
-        title.textContent = "Nhận diện món ăn AI";
+        title.textContent = "Đối chiếu ảnh món ăn";
         body.innerHTML = `
-          <p class="muted" style="margin-bottom:10px">Tải ảnh món ăn để đối chiếu nhanh:</p>
-          <input type="file" accept="image/*" onchange="simulateAiFoodScan(this)" />
+          <p class="muted" style="margin-bottom:10px">Chọn ảnh để xem lại món ăn, sau đó tự chọn món gần nhất trong kho món Việt. Ảnh không được tự động nhận diện hay gửi đi đâu.</p>
+          <input type="file" accept="image/*" onchange="previewFoodImage(this)" />
           <div id="scan-result" style="margin-top:12px"></div>
         `;
       } else if (type === "quick") {
@@ -1732,8 +2088,13 @@
       const user = getCurrentUser();
       const rawIdx = document.getElementById("ex-select").value;
       const mins = Number(document.getElementById("ex-mins").value);
-      if (!user || rawIdx === "" || !mins) return;
+      if (!user) return;
+      if (rawIdx === "" || !Number.isFinite(mins) || mins < 5 || mins > 240) {
+        showNotice("Chọn bộ môn và nhập thời gian từ 5 đến 240 phút.", "warning");
+        return;
+      }
       const ex = EXERCISE_DB[Number(rawIdx)];
+      if (!ex) return;
       const burned = Math.round((ex.kcalPer30m / 30) * mins);
       user.entries.push({
         id: "ex_" + Date.now(),
@@ -1747,15 +2108,38 @@
       renderAll();
     }
 
-    function simulateAiFoodScan(input) {
-      if (!input.files || !input.files[0]) return;
-      const sample = VN_FOOD_DB[29];
-      document.getElementById("scan-result").innerHTML = `
-        <div class="banner">
-          <strong>Gợi ý đối chiếu:</strong> ${sample.name} (${sample.unit}) — <strong>${sample.kcal} kcal</strong> (Đạm ${sample.p}g).
-          <div style="margin-top:8px"><button class="btn btn-primary btn-sm" onclick="addVnFood('${sample.id}')">Thêm vào nhật ký</button></div>
+    function previewFoodImage(input) {
+      const file = input.files && input.files[0];
+      const result = document.getElementById("scan-result");
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        result.textContent = "Vui lòng chọn tệp hình ảnh.";
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        result.textContent = "Ảnh cần có dung lượng dưới 8 MB.";
+        input.value = "";
+        return;
+      }
+      const previewUrl = URL.createObjectURL(file);
+      result.innerHTML = `
+        <div class="scan-preview">
+          <img src="${previewUrl}" alt="Ảnh món ăn đã chọn" />
+          <div><strong>Ảnh đã sẵn sàng</strong><p class="muted">Chọn món tương ứng bên dưới để ghi vào nhật ký.</p></div>
         </div>
+        <label for="scan-food-select">Chọn món gần nhất</label>
+        <select id="scan-food-select">
+          ${VN_FOOD_DB.map(food => `<option value="${food.id}">${escapeHTML(food.name)} · ${food.kcal} kcal</option>`).join("")}
+        </select>
+        <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="addScannedFood()">Ghi món đã chọn</button>
       `;
+      const preview = result.querySelector("img");
+      preview.addEventListener("load", () => URL.revokeObjectURL(previewUrl), { once: true });
+    }
+
+    function addScannedFood() {
+      const selected = document.getElementById("scan-food-select")?.value;
+      if (selected) addVnFood(selected);
     }
 
     function addQuickCalorie() {
@@ -1764,7 +2148,11 @@
       const name = document.getElementById("qa-name").value.trim() || "Món nhập nhanh";
       const kcal = Number(document.getElementById("qa-kcal").value);
       const p = Number(document.getElementById("qa-p").value) || 0;
-      if (!user || !kcal) return;
+      if (!user) return;
+      if (!Number.isFinite(kcal) || kcal <= 0 || kcal > 10000) {
+        showNotice("Calo cần nằm trong khoảng 1–10.000 kcal.", "warning");
+        return;
+      }
       user.entries.push({ id: "qa_" + Date.now(), group, name, unit: "Nhập nhanh", kcal, p, c: Math.round(kcal * 0.1), f: Math.round(kcal * 0.03) });
       closeQuickModal();
       renderAll();
@@ -1874,7 +2262,7 @@
         <div class="meal-row">
           <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;text-decoration:${s.done ? "line-through" : "none"}">
             <input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleShop(${idx})" style="width:auto" />
-            <span>${s.label}</span>
+            <span>${escapeHTML(s.label)}</span>
           </label>
         </div>
       `).join("");
@@ -1982,7 +2370,15 @@
       const w = parseFloat(document.getElementById("bio-weight").value);
       const waist = document.getElementById("bio-waist").value;
       const hip = document.getElementById("bio-hip").value;
-      if (isNaN(w) || w < 30) return;
+      if (!Number.isFinite(w) || w < 30 || w > 350) {
+        showNotice("Cân nặng cần nằm trong khoảng 30–350 kg.", "warning");
+        return;
+      }
+      if ((waist !== "" && (Number(waist) < 30 || Number(waist) > 250)) ||
+          (hip !== "" && (Number(hip) < 30 || Number(hip) > 250))) {
+        showNotice("Số đo vòng eo hoặc vòng hông chưa hợp lệ.", "warning");
+        return;
+      }
 
       user.profile.weight = w;
       user.biometrics.push({
@@ -2001,7 +2397,7 @@
       const user = getCurrentUser();
       if (!user) return;
       const m = computeMetrics(user.profile);
-      alert(`Adaptive AI đã tính lại:\n• BMR: ${m.bmr} kcal\n• TDEE: ${m.tdee} kcal\n• Calo mục tiêu: ${m.targetKcal} kcal/ngày`);
+      alert(`Đã tính lại chỉ tiêu:\n• BMR: ${m.bmr} kcal\n• TDEE: ${m.tdee} kcal\n• Calo mục tiêu: ${m.targetKcal} kcal/ngày`);
       renderAll();
     }
 
