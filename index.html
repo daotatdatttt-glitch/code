@@ -3113,5 +3113,127 @@ input[type=checkbox] { accent-color:#4fd699; }
   decorate();
 })();
 </script>
+<!--
+  BẢN VÁ NUTRICOACH — HÌNH MINH HỌA SVG RIÊNG CHO TỪNG MÓN (66 món)
+  VỊ TRÍ DÁN: cuối file index.html, SAU khối <script id="nc-dish-image-patch-js">...</script>
+  và TRƯỚC thẻ </html>. Không sửa gì khác.
+-->
+<style id="nc-dish-art-css">
+.dish-thumb{height:96px !important}
+.dish-thumb::after{display:none !important}
+.dish-thumb svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.meal-row:hover .dish-thumb svg{transform:scale(1.07) rotate(-1.5deg)}
+.dish-thumb svg .st{animation:ncSteam 3s ease-in-out infinite}
+@keyframes ncSteam{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.85;transform:translateY(-3px)}}
+#diary-groups-container .meal-row.has-thumb,#meal-plan-list .meal-row.has-thumb,#modal-food-list .meal-row.has-thumb{min-height:252px}
+@media(max-width:760px){.dish-thumb{height:78px !important}}
+@media(prefers-reduced-motion:reduce){.dish-thumb svg .st{animation:none}}
+</style>
+
+<script id="nc-dish-art-js">
+(function () {
+  var SH = '<ellipse cx="80" cy="85" rx="54" ry="6" fill="#000" opacity=".16"/>';
+  var ST = '<g class="st" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M62 28c-6-5 6-9 0-15"/><path d="M80 26c-6-5 6-9 0-15"/><path d="M98 28c-6-5 6-9 0-15"/></g>';
+  function bowl(b) {
+    return SH + '<path d="M26 44h108c-2 26-22 40-54 40S28 70 26 44z" fill="#fbf8ef"/><path d="M30 56h100" stroke="#2f6f9f" stroke-width="3"/><path d="M34 63h92" stroke="#2f6f9f" stroke-width="1.5" opacity=".6"/><ellipse cx="80" cy="44" rx="54" ry="11" fill="#fff"/><ellipse cx="80" cy="45" rx="47" ry="8.5" fill="' + b + '"/>';
+  }
+  function plate() {
+    return SH + '<ellipse cx="80" cy="62" rx="60" ry="23" fill="#fff"/><ellipse cx="80" cy="62" rx="50" ry="17" fill="none" stroke="#e3dac4" stroke-width="1.5"/>';
+  }
+  // rải chấm "ngẫu nhiên" nhưng cố định theo mã món -> mỗi món một vẻ riêng
+  function sp(c, s, x, y, w, h, n, r) {
+    var o = '';
+    for (var i = 0; i < (n || 6); i++) {
+      var u = Math.sin(s * 12.9 + i * 78.2) * 43758.5; u -= Math.floor(u);
+      var v = Math.sin(s * 39.3 + i * 11.1) * 24634.6; v -= Math.floor(v);
+      o += '<circle cx="' + (x + u * w).toFixed(0) + '" cy="' + (y + v * h).toFixed(0) + '" r="' + (r || 2.4) + '" fill="' + c + '"/>';
+    }
+    return o;
+  }
+  var T = {
+    noodle: function (a, b, c, s) {
+      return bowl(a) + '<g fill="none" stroke="#fff6dc" stroke-width="2.2" stroke-linecap="round"><path d="M52 44c8-5 14 3 22-2"/><path d="M70 47c9-5 14 3 24-1"/><path d="M58 49c10-3 20 2 30-1"/></g><g fill="' + b + '"><ellipse cx="60" cy="42" rx="8" ry="3.5" transform="rotate(' + (-20 + s % 5 * 8) + ' 60 42)"/><ellipse cx="88" cy="41" rx="8" ry="3.5" transform="rotate(10 88 41)"/><ellipse cx="106" cy="46" rx="6" ry="3"/></g>' + sp(c, s, 48, 38, 62, 10, 7) + '<path d="M118 14L88 42M124 19L94 46" stroke="#9a6a35" stroke-width="2.6" stroke-linecap="round"/>' + ST;
+    },
+    soup: function (a, b, c, s) {
+      return bowl(a) + '<g fill="' + b + '"><circle cx="58" cy="45" r="4.5"/><circle cx="82" cy="43" r="5"/><circle cx="102" cy="46" r="4"/></g><g fill="' + c + '"><ellipse cx="70" cy="47" rx="6" ry="2.4" transform="rotate(-20 70 47)"/><ellipse cx="94" cy="44" rx="6" ry="2.4" transform="rotate(20 94 44)"/></g>' + sp(c, s, 50, 40, 60, 9, 5, 1.8) + '<ellipse cx="136" cy="70" rx="14" ry="5" fill="#fff"/><path d="M124 62h24c0 10-5 15-12 15s-12-5-12-15z" fill="#fbf8ef"/><ellipse cx="136" cy="62" rx="12" ry="3.5" fill="#f7f3e8"/>' + ST;
+    },
+    rice: function (a, b, c, s) {
+      return plate() + '<path d="M38 64c0-16 12-24 26-24s26 8 26 24c-7 5-45 5-52 0z" fill="' + a + '"/>' + sp('#fff', s, 46, 46, 34, 14, 8, 1.6) + '<rect x="92" y="50" width="38" height="20" rx="9" fill="' + b + '" transform="rotate(-8 111 60)"/><path d="M100 54l6 12M112 52l6 12" stroke="#000" opacity=".18" stroke-width="2" stroke-linecap="round"/><ellipse cx="100" cy="74" rx="8" ry="3" fill="' + c + '" transform="rotate(-15 100 74)"/><ellipse cx="118" cy="75" rx="8" ry="3" fill="' + c + '" transform="rotate(15 118 75)"/><circle cx="68" cy="46" r="0"/>' + ST;
+    },
+    meat: function (a, b, c, s) {
+      return plate() + '<rect x="32" y="46" width="44" height="21" rx="10" fill="' + a + '" transform="rotate(-6 54 56)"/><rect x="60" y="54" width="42" height="19" rx="9" fill="' + a + '" transform="rotate(5 81 63)"/><path d="M42 50l5 13M54 48l5 13M70 58l5 12M84 57l5 12" stroke="#000" opacity=".2" stroke-width="2" stroke-linecap="round"/><circle cx="114" cy="55" r="8" fill="' + b + '"/><circle cx="124" cy="64" r="7" fill="' + b + '"/><circle cx="112" cy="68" r="2.5" fill="#fff" opacity=".5"/><ellipse cx="46" cy="76" rx="9" ry="3" fill="' + c + '" transform="rotate(-12 46 76)"/><ellipse cx="106" cy="76" rx="9" ry="3" fill="' + c + '" transform="rotate(10 106 76)"/>' + ST;
+    },
+    roll: function (a, b, c, s) {
+      var r = '';
+      [[28, 38, -4], [32, 53, 2], [26, 68, -2]].forEach(function (p) {
+        r += '<g transform="rotate(' + p[2] + ' ' + (p[0] + 28) + ' ' + (p[1] + 8) + ')"><rect x="' + p[0] + '" y="' + p[1] + '" width="58" height="16" rx="8" fill="' + a + '" opacity=".95"/><rect x="' + (p[0] + 6) + '" y="' + (p[1] + 5) + '" width="46" height="6" rx="3" fill="' + b + '"/><circle cx="' + (p[0] + 6) + '" cy="' + (p[1] + 8) + '" r="3.4" fill="' + c + '"/><circle cx="' + (p[0] + 52) + '" cy="' + (p[1] + 8) + '" r="3.4" fill="' + c + '"/></g>';
+      });
+      return plate() + r + '<circle cx="118" cy="60" r="14" fill="#fff"/><circle cx="118" cy="60" r="10.5" fill="#6b3a1f"/><circle cx="114" cy="57" r="2" fill="#e04a2a"/><circle cx="122" cy="63" r="2" fill="#f2c94e"/>';
+    },
+    salad: function (a, b, c, s) {
+      return bowl('#f7f3e8') + '<g fill="' + a + '"><circle cx="54" cy="42" r="11"/><circle cx="72" cy="35" r="12"/><circle cx="92" cy="35" r="12"/><circle cx="108" cy="42" r="11"/><circle cx="80" cy="41" r="12"/></g><g fill="#fff" opacity=".28"><circle cx="70" cy="31" r="6"/><circle cx="96" cy="32" r="5"/></g><g fill="' + b + '"><circle cx="64" cy="38" r="5"/><circle cx="94" cy="37" r="5.5"/><circle cx="82" cy="44" r="4.5"/></g>' + sp(c, s, 56, 30, 50, 14, 6, 3);
+    },
+    fish: function (a, b, c, s) {
+      return SH + '<ellipse cx="80" cy="60" rx="62" ry="24" fill="#fff"/><path d="M36 60c14-16 40-18 58-4l22-10v28l-22-10c-18 14-44 12-58-4z" fill="' + a + '"/><path d="M62 50c4 6 4 14 0 20M74 48c4 7 4 17 0 24M86 52c3 5 3 11 0 16" stroke="#000" opacity=".16" stroke-width="2" fill="none"/><circle cx="50" cy="57" r="3.4" fill="#fff"/><circle cx="50" cy="57" r="1.8" fill="#222"/><ellipse cx="82" cy="58" rx="20" ry="6" fill="' + b + '" opacity=".85"/>' + sp(c, s, 56, 52, 44, 10, 6, 2.2) + '<circle cx="128" cy="72" r="8" fill="#f2e36a"/><circle cx="128" cy="72" r="5.5" fill="none" stroke="#fff6a8" stroke-width="1.4"/>' + ST;
+    },
+    fruit: function (a, b, c, s) {
+      var sl = function (tx, ty) { return '<g transform="translate(' + tx + ' ' + ty + ')"><path d="M30 66a22 22 0 0 1 44 0z" fill="' + a + '"/><path d="M36 66a16 16 0 0 1 32 0z" fill="' + b + '"/>' + sp(c, s + tx, 40, 56, 22, 6, 4, 1.5) + '</g>'; };
+      return plate() + sl(0, -4) + sl(52, 0) + sl(24, 12);
+    },
+    bread: function (a, b, c, s) {
+      return SH + '<g transform="rotate(-14 80 56)"><rect x="20" y="42" width="120" height="30" rx="15" fill="' + a + '"/><path d="M42 46l8 22M64 45l8 23M86 45l8 23M108 46l8 22" stroke="#fff" opacity=".35" stroke-width="3" stroke-linecap="round"/><rect x="28" y="38" width="104" height="9" rx="4.5" fill="' + b + '"/><ellipse cx="50" cy="38" rx="9" ry="3.5" fill="' + c + '"/><ellipse cx="80" cy="37" rx="9" ry="3.5" fill="' + c + '"/><ellipse cx="110" cy="38" rx="9" ry="3.5" fill="' + c + '"/></g>';
+    },
+    sticky: function (a, b, c, s) {
+      return SH + '<ellipse cx="80" cy="64" rx="60" ry="21" fill="' + c + '"/><ellipse cx="80" cy="64" rx="60" ry="21" fill="none" stroke="#fff" opacity=".25"/><path d="M34 68c2-26 24-34 46-34s44 8 46 34c-12 8-80 8-92 0z" fill="' + a + '"/>' + sp(b, s, 46, 44, 66, 18, 11, 2.4) + sp('#fff', s + 3, 50, 42, 58, 20, 9, 1.4) + ST;
+    },
+    cake: function (a, b, c, s) {
+      var o = '';
+      [[48, 54], [80, 50], [112, 54], [58, 70], [92, 68], [122, 70]].forEach(function (p, i) {
+        o += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="13" ry="7" fill="' + a + '"/><ellipse cx="' + p[0] + '" cy="' + (p[1] - 2) + '" rx="8" ry="3.6" fill="' + b + '" opacity=".85"/>';
+      });
+      return plate() + o + '<ellipse cx="136" cy="52" rx="9" ry="3" fill="' + c + '" transform="rotate(-20 136 52)"/><circle cx="30" cy="60" r="7" fill="#fff"/><circle cx="30" cy="60" r="4.6" fill="#6b3a1f"/>' + ST;
+    },
+    cup: function (a, b, c, s) {
+      return SH + '<ellipse cx="80" cy="80" rx="34" ry="6" fill="#fff"/><path d="M52 22h56l-6 56H58z" fill="#fff" opacity=".4"/><path d="M55 46h50l-3 32H58z" fill="' + a + '"/><path d="M54 32h52l-1 14H55z" fill="' + b + '"/>' + sp(c, s, 62, 50, 34, 22, 6, 3.4) + '<rect x="98" y="6" width="5" height="52" rx="2.5" fill="' + c + '" transform="rotate(14 100 30)"/><path d="M52 22h56l-6 56H58z" fill="none" stroke="#fff" stroke-width="2.4"/>';
+    },
+    tofu: function (a, b, c, s) {
+      var o = '';
+      [34, 66, 98].forEach(function (x, i) { o += '<rect x="' + x + '" y="' + (50 + i % 2 * 5) + '" width="28" height="22" rx="5" fill="' + a + '"/><rect x="' + x + '" y="' + (50 + i % 2 * 5) + '" width="28" height="7" rx="3.5" fill="#fff" opacity=".35"/>'; });
+      return plate() + o + '<path d="M32 56c18-6 36-6 56 0 18-5 30-4 42 2" fill="none" stroke="' + b + '" stroke-width="8" stroke-linecap="round" opacity=".92"/>' + sp(c, s, 40, 52, 82, 16, 9, 2.4) + ST;
+    }
+  };
+
+  var DATA = "vn01 noodle d9a85a b5503a 5fa35a;vn02 noodle c98a3c 8a4a2a 6fae52;vn03 noodle d9573a f2c14e 5fa35a;vn04 noodle ecd49a f6e27a 5fa35a;vn05 cake f5efe0 7a5a3a 5fa35a;vn06 fish e8a73c f5f0d8 5fa35a;vn07 rice d8c4a0 f2e6c4 4f9e50;vn08 soup 9bbf6a b46a3a 4f9e50;vn09 soup f1e1b5 8a5a3a 5fa35a;vn10 tofu fbf4dc d9573a 5fa35a;vn11 noodle f3ead0 e9a8a0 6fae52;vn12 noodle e8d8b0 d9a85a 5fa35a;vn13 noodle cf4a2a b5503a 5fa35a;vn14 rice f2cf5a f6e8c8 5fa35a;vn15 noodle e0a64a a8502e 5fa35a;vn16 noodle ecd49a f2d9a8 e8832a;vn17 fish 6f8fa5 d9573a 5fa35a;vn18 noodle e8a73c e8683a 5fa35a;vn19 soup a9c47a e9d9a8 5fa35a;vn20 salad cfe5a8 f2b8a8 e8a73c;vn21 cake f7f1e2 e6803a 5fa35a;vn22 meat e8683a e8923a 5fa35a;vn23 tofu e9b94f c0402a 5fa35a;vn24 soup f1e1b5 c9c0b0 5fa35a;vn25 rice f7f3e8 a8502e 5fa35a;vn26 soup e8803a f2e9c8 5fa35a;vn27 roll f4efe0 f08a6a 5fa35a;vn28 fish 6f3f23 c0402a 5fa35a;vn29 soup e9d9a8 7fb35b 5fa35a;vn30 meat efd5a8 4f9e50 6fae52;vn31 salad 9fcf7a f08a6a f2e36a;vn32 noodle f1e6c8 a8502e 5fa35a;vn33 rice d8c4a0 4a3426 f2e6c4;vn34 meat a55aa0 f7f3e8 f2c94e;vn35 fruit f26b7a f9d6d0 2b2b2b;vn36 cup f7f3e8 e63a6a 2b2b2b;vn37 noodle d9573a c8b88a 5fa35a;vn38 roll f4efe0 b5503a 5fa35a;vn39 tofu e9b94f a07ab5 5fa35a;vn40 sticky f4d35e 7a5a2a 3f8f4a;vn41 noodle c0402a e8923a 5fa35a;vn42 tofu e9b94f d9573a 5fa35a;vn43 rice f7f3e8 f1dfb8 5fa35a;vn44 soup f1e1b5 d8d8d0 5fa35a;vn45 cake f2c94e e8683a 5fa35a;vn46 cake f7f1e2 e8683a 7a5a2a;vn47 cake f7f3ea f0b8a0 5fa35a;vn48 meat c9743a f4efe0 5fa35a;vn49 rice f2e6c4 9a7a4a 5fa35a;vn50 fish 6f8fa5 f4efe0 5fa35a;vn51 noodle ecd49a f2e6c4 5fa35a;vn52 noodle e8c27a e8683a 5fa35a;vn53 bread e3a857 f0b8a0 5fa35a;vn54 noodle b8884a e8683a 7a4aa0;vn55 fish 8a6a3a f4efe0 5fa35a;vn56 soup b5503a e8923a 5fa35a;vn57 soup e8f0d8 e8683a 5fa35a;vn58 noodle d9573a f4efe0 5fa35a;vn59 rice d8c4a0 8a5a3a 5fa35a;vn60 salad e8f0c0 f1dfb8 e8923a;vn61 meat e0a04a f4efe0 5fa35a;vn62 meat e8683a f4efe0 5fa35a;vn63 fish f0b8a0 3a2a1a 5fa35a;vn64 cup f7f1d8 f2c94e 5fa35a;vn65 fruit f08a3a e8683a 2b2b2b;vn66 cup c9d98a f7f3e8 5fa35a";
+  var ART = {};
+  DATA.split(";").forEach(function (r) { var p = r.split(" "); ART[p[0]] = p; });
+
+  function art(id) {
+    var p = ART[id];
+    if (!p || !T[p[1]]) return "";
+    var s = parseInt(id.slice(2), 10) || 1;
+    return '<svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + T[p[1]]("#" + p[2], "#" + p[3], "#" + p[4], s) + "</svg>";
+  }
+
+  function upgrade() {
+    document.querySelectorAll(".dish-thumb").forEach(function (box) {
+      if (box.dataset.art) return;
+      var name = (box.getAttribute("aria-label") || "").replace("Hình minh họa ", "");
+      var food = VN_FOOD_DB.find(function (f) { return f.name === name; });
+      if (!food) return;
+      var svg = art(food.id);
+      if (!svg) return;
+      var emo = box.querySelector(".dish-emoji");
+      if (emo) emo.remove();
+      box.insertAdjacentHTML("afterbegin", svg);   // nằm dưới ảnh thật (nếu có) nên ảnh thật vẫn được ưu tiên
+      box.dataset.art = "1";
+    });
+  }
+
+  var _ra = renderAll;      renderAll = function () { _ra.apply(this, arguments); upgrade(); };
+  var _ff = filterFoodModal; filterFoodModal = function () { _ff.apply(this, arguments); upgrade(); };
+  var _oq = openQuickModal;  openQuickModal = function () { _oq.apply(this, arguments); upgrade(); };
+  upgrade();
+})();
+</script>
 
 </html>
