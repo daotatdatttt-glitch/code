@@ -2950,5 +2950,168 @@ input[type=checkbox] { accent-color:#4fd699; }
   });
 })();
 </script>
+<!--
+  BẢN VÁ NUTRICOACH — ẢNH CHO TỪNG MÓN + THÊM 30 MÓN VIỆT MỚI
+  CÁCH DÙNG: dán TOÀN BỘ nội dung dưới đây vào index.html, ở CUỐI file,
+  ngay TRƯỚC thẻ </html> (sau khối <script id="nc-theme-patch-js">).
+  Không sửa gì khác. Firebase, đăng nhập, lưu dữ liệu, bố cục: giữ nguyên.
+
+  ẢNH THẬT (tùy chọn): tạo thư mục /images trong dự án, đặt ảnh theo mã món,
+  ví dụ images/vn01.jpg, images/vn37.jpg ... rồi đổi NC_PHOTO_DIR bên dưới
+  thành "images/". Món nào chưa có ảnh sẽ tự hiện hình minh họa.
+-->
+<style id="nc-dish-image-patch">
+.dish-thumb {
+  position: relative; flex: none; width: 100%; height: 78px; border-radius: 16px; overflow: hidden;
+  display: grid; place-items: center; font-size: 42px; line-height: 1;
+  background: linear-gradient(135deg, var(--t1, #ece0ff), var(--t2, #cdb4ff));
+  box-shadow: inset 0 0 0 1px rgba(23,23,29,.08);
+}
+.dish-thumb::after {
+  content: ""; position: absolute; width: 74px; height: 74px; border-radius: 50%;
+  background: rgba(255,255,255,.38); z-index: 0;
+}
+.dish-thumb .dish-emoji { position: relative; z-index: 1; filter: drop-shadow(0 3px 5px rgba(0,0,0,.18)); }
+.dish-thumb img { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
+.dish-thumb[data-r="Bắc"]   { --t1: #efe5ff; --t2: #cdb4ff; }
+.dish-thumb[data-r="Trung"] { --t1: #fcf9bf; --t2: #f4ec6a; }
+.dish-thumb[data-r="Nam"]   { --t1: #d2f7e4; --t2: #4fd699; }
+
+#diary-groups-container .meal-row.has-thumb,
+#meal-plan-list .meal-row.has-thumb,
+#modal-food-list .meal-row.has-thumb { aspect-ratio: auto; min-height: 236px; }
+#modal-food-list { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+
+/* Nếu chưa dùng giao diện ô vuông tối: vẫn hiển thị gọn gàng */
+.meal-row.has-thumb .dish-thumb { margin-bottom: 2px; }
+@media (max-width: 760px) {
+  .dish-thumb { height: 64px; font-size: 34px; }
+  #diary-groups-container .meal-row.has-thumb,
+  #meal-plan-list .meal-row.has-thumb,
+  #modal-food-list .meal-row.has-thumb { min-height: 210px; }
+}
+</style>
+
+<script id="nc-dish-image-patch-js">
+(function () {
+  /* ===== 1. 30 MÓN VIỆT MỚI (cùng cấu trúc với kho món cũ) ===== */
+  var NEW_FOODS = [
+    { id: "vn37", name: "Bún ốc Hà Nội", region: "Bắc", unit: "1 tô vừa", kcal: 430, p: 22, c: 52, f: 14, tag: "all", ing: ["Bún tươi", "Ốc nhồi", "Cà chua", "Giấm bỗng", "Rau sống"] },
+    { id: "vn38", name: "Phở cuốn thịt bò", region: "Bắc", unit: "1 đĩa (6 cuốn)", kcal: 340, p: 20, c: 42, f: 9, tag: "eatclean", ing: ["Bánh phở", "Thịt bò", "Rau thơm", "Xà lách"] },
+    { id: "vn39", name: "Bún đậu mắm tôm (ít chiên)", region: "Bắc", unit: "1 mẹt cho 1 người", kcal: 620, p: 28, c: 62, f: 28, tag: "all", ing: ["Bún lá", "Đậu phụ", "Chả cốm", "Mắm tôm", "Rau kinh giới"] },
+    { id: "vn40", name: "Xôi xéo", region: "Bắc", unit: "1 phần nhỏ (150g)", kcal: 480, p: 14, c: 78, f: 13, tag: "all", ing: ["Gạo nếp", "Đậu xanh", "Hành phi"] },
+    { id: "vn41", name: "Bánh đa cua Hải Phòng", region: "Bắc", unit: "1 tô vừa", kcal: 500, p: 24, c: 62, f: 16, tag: "all", ing: ["Bánh đa đỏ", "Cua đồng", "Rau muống", "Chả lá lốt"] },
+    { id: "vn42", name: "Đậu phụ nhồi thịt sốt cà chua", region: "Bắc", unit: "1 phần (3 miếng)", kcal: 320, p: 22, c: 14, f: 19, tag: "lowcarb", ing: ["Đậu phụ", "Thịt heo băm", "Cà chua", "Hành lá"] },
+    { id: "vn43", name: "Gà luộc lá chanh + Cơm + Cải luộc", region: "Bắc", unit: "1 phần (120g gà + 1 bát cơm)", kcal: 450, p: 36, c: 46, f: 12, tag: "eatclean", ing: ["Gà ta", "Lá chanh", "Gạo tẻ", "Rau cải"] },
+    { id: "vn44", name: "Cháo cá rau cải", region: "Bắc", unit: "1 tô vừa", kcal: 340, p: 24, c: 46, f: 6, tag: "eatclean", ing: ["Gạo tẻ", "Cá lóc", "Rau cải", "Hành lá", "Gừng"] },
+
+    { id: "vn45", name: "Bánh xèo miền Trung (mỏng, ít dầu)", region: "Trung", unit: "2 cái + rau sống", kcal: 420, p: 18, c: 40, f: 21, tag: "all", ing: ["Bột gạo", "Tôm", "Thịt ba chỉ", "Giá đỗ", "Rau sống"] },
+    { id: "vn46", name: "Bánh bột lọc Huế", region: "Trung", unit: "1 đĩa (8 cái)", kcal: 350, p: 14, c: 50, f: 10, tag: "all", ing: ["Bột năng", "Tôm", "Thịt ba chỉ", "Hành phi"] },
+    { id: "vn47", name: "Bánh ướt chả lụa", region: "Trung", unit: "1 đĩa vừa", kcal: 400, p: 20, c: 56, f: 11, tag: "all", ing: ["Bánh ướt", "Chả lụa", "Giá đỗ", "Rau thơm", "Hành phi"] },
+    { id: "vn48", name: "Nem lụi Huế", region: "Trung", unit: "5 xiên + bánh tráng", kcal: 380, p: 26, c: 28, f: 17, tag: "all", ing: ["Thịt heo xay", "Sả", "Bánh tráng", "Rau sống", "Chuối chát"] },
+    { id: "vn49", name: "Cơm hến", region: "Trung", unit: "1 bát vừa", kcal: 440, p: 17, c: 62, f: 14, tag: "all", ing: ["Cơm nguội", "Hến", "Rau thơm", "Bắp chuối", "Ớt"] },
+    { id: "vn50", name: "Cá nục hấp cuốn bánh tráng rau sống", region: "Trung", unit: "1 phần (2 con cá)", kcal: 330, p: 32, c: 24, f: 12, tag: "eatclean", ing: ["Cá nục", "Bánh tráng", "Rau sống", "Dưa leo", "Khế"] },
+    { id: "vn51", name: "Bánh canh cá lóc", region: "Trung", unit: "1 tô vừa", kcal: 440, p: 28, c: 56, f: 11, tag: "all", ing: ["Sợi bánh canh", "Cá lóc", "Hành lá", "Rau sống"] },
+
+    { id: "vn52", name: "Hủ tiếu Nam Vang", region: "Nam", unit: "1 tô vừa", kcal: 450, p: 26, c: 58, f: 13, tag: "all", ing: ["Hủ tiếu", "Tôm", "Thịt heo", "Gan heo", "Giá đỗ"] },
+    { id: "vn53", name: "Bánh mì thịt nguội (ít pate)", region: "Nam", unit: "1 ổ vừa", kcal: 420, p: 18, c: 50, f: 16, tag: "all", ing: ["Bánh mì", "Chả lụa", "Pate", "Đồ chua", "Rau mùi"] },
+    { id: "vn54", name: "Bún mắm miền Tây", region: "Nam", unit: "1 tô vừa", kcal: 510, p: 30, c: 58, f: 17, tag: "all", ing: ["Bún tươi", "Mắm cá sặc", "Tôm", "Mực", "Cà tím", "Rau sống"] },
+    { id: "vn55", name: "Cá lóc nướng trui cuốn bánh tráng", region: "Nam", unit: "1 phần (1/2 con)", kcal: 380, p: 34, c: 28, f: 14, tag: "eatclean", ing: ["Cá lóc", "Bánh tráng", "Rau sống", "Bún", "Chuối chát"] },
+    { id: "vn56", name: "Bò kho + Bánh mì", region: "Nam", unit: "1 tô + 1/2 ổ bánh mì", kcal: 560, p: 32, c: 52, f: 24, tag: "all", ing: ["Thịt bò nạm", "Cà rốt", "Sả", "Bánh mì"] },
+    { id: "vn57", name: "Canh bí đao nấu tôm + Cơm gạo lứt", region: "Nam", unit: "1 tô canh + 1 bát cơm", kcal: 360, p: 22, c: 52, f: 6, tag: "eatclean", ing: ["Bí đao", "Tôm tươi", "Gạo lứt", "Hành ngò"] },
+    { id: "vn58", name: "Bún riêu chay (đậu hũ, cà chua)", region: "Nam", unit: "1 tô vừa", kcal: 390, p: 18, c: 56, f: 10, tag: "veg", ing: ["Bún tươi", "Đậu hũ", "Cà chua", "Nấm", "Rau sống"] },
+    { id: "vn59", name: "Cơm gạo lứt + Đậu hũ sốt nấm + Cải xào", region: "Nam", unit: "1 phần chay", kcal: 420, p: 20, c: 52, f: 12, tag: "veg", ing: ["Gạo lứt", "Đậu hũ", "Nấm rơm", "Cải ngọt"] },
+    { id: "vn60", name: "Gỏi gà bắp cải", region: "Nam", unit: "1 đĩa gỏi", kcal: 290, p: 26, c: 16, f: 13, tag: "lowcarb", ing: ["Ức gà", "Bắp cải", "Hành tây", "Rau răm", "Đậu phộng"] },
+    { id: "vn61", name: "Gà nướng sả + Rau luộc", region: "Nam", unit: "1 phần (150g gà)", kcal: 360, p: 38, c: 14, f: 16, tag: "lowcarb", ing: ["Thịt gà", "Sả", "Rau luộc", "Tỏi"] },
+    { id: "vn62", name: "Tôm hấp nước dừa + Rau muống luộc", region: "Nam", unit: "1 phần (150g tôm)", kcal: 250, p: 30, c: 10, f: 9, tag: "lowcarb", ing: ["Tôm tươi", "Nước dừa", "Rau muống", "Gừng"] },
+    { id: "vn63", name: "Cá diêu hồng hấp xì dầu + Cải xanh", region: "Nam", unit: "1 phần (200g cá)", kcal: 300, p: 34, c: 8, f: 14, tag: "lowcarb", ing: ["Cá diêu hồng", "Xì dầu", "Gừng", "Hành lá", "Cải xanh"] },
+    { id: "vn64", name: "Bắp luộc + Sữa đậu nành không đường", region: "Nam", unit: "1 bắp vừa + 1 ly 250ml", kcal: 210, p: 10, c: 34, f: 5, tag: "all", ing: ["Bắp ngô", "Đậu nành"] },
+    { id: "vn65", name: "Đu đủ chín / Dưa hấu", region: "Nam", unit: "1 phần trái cây (200g)", kcal: 75, p: 1, c: 18, f: 0.3, tag: "all", ing: ["Đu đủ chín", "Dưa hấu"] },
+    { id: "vn66", name: "Chè đậu xanh ít đường", region: "Nam", unit: "1 chén nhỏ (200ml)", kcal: 180, p: 6, c: 34, f: 3, tag: "all", ing: ["Đậu xanh", "Nước cốt dừa", "Đường phèn"] }
+  ];
+  var have = {};
+  VN_FOOD_DB.forEach(function (f) { have[f.id] = true; });
+  NEW_FOODS.forEach(function (f) { if (!have[f.id]) VN_FOOD_DB.push(f); });
+
+  /* ===== 2. ẢNH CHO TỪNG MÓN ===== */
+  // Đặt "images/" nếu bạn đã đưa ảnh thật vào thư mục images (tên file = mã món, .jpg). Để "" để chỉ dùng hình minh họa.
+  var NC_PHOTO_DIR = "";
+  // Hoặc gắn riêng từng món: { vn01: "https://.../pho-bo.jpg" }
+  var DISH_PHOTOS = {};
+
+  var DISH_EMOJI = {
+    vn01: "🍜", vn02: "🍜", vn03: "🍲", vn04: "🍜", vn05: "🥟", vn06: "🐟", vn07: "🥬", vn08: "🍲", vn09: "🍲",
+    vn10: "🍅", vn11: "🍜", vn12: "🍜", vn13: "🍜", vn14: "🍗", vn15: "🍜", vn16: "🍜", vn17: "🐟", vn18: "🍜",
+    vn19: "🍲", vn20: "🥗", vn21: "🥟", vn22: "🍤", vn23: "🥡", vn24: "🍲", vn25: "🍚", vn26: "🍲", vn27: "🌯",
+    vn28: "🐟", vn29: "🥒", vn30: "🍗", vn31: "🥑", vn32: "🍜", vn33: "🍄", vn34: "🍠", vn35: "🍈", vn36: "🥛",
+    vn37: "🍜", vn38: "🌯", vn39: "🍱", vn40: "🍚", vn41: "🍜", vn42: "🍅", vn43: "🍗", vn44: "🍲",
+    vn45: "🥞", vn46: "🥟", vn47: "🥟", vn48: "🍢", vn49: "🍚", vn50: "🐟", vn51: "🍲",
+    vn52: "🍜", vn53: "🥖", vn54: "🍜", vn55: "🐟", vn56: "🥘", vn57: "🍲", vn58: "🍜", vn59: "🍄",
+    vn60: "🥗", vn61: "🍗", vn62: "🍤", vn63: "🐟", vn64: "🌽", vn65: "🍉", vn66: "🍧"
+  };
+
+  function byName(name) {
+    for (var i = 0; i < VN_FOOD_DB.length; i++) if (VN_FOOD_DB[i].name === name) return VN_FOOD_DB[i];
+    return null;
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  function makeThumb(food) {
+    var box = document.createElement("div");
+    box.className = "dish-thumb";
+    box.setAttribute("data-r", food.region);
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", "Hình minh họa " + food.name);
+    var emo = document.createElement("span");
+    emo.className = "dish-emoji";
+    emo.textContent = DISH_EMOJI[food.id] || "🍽️";
+    box.appendChild(emo);
+    var src = DISH_PHOTOS[food.id] || (NC_PHOTO_DIR ? NC_PHOTO_DIR + food.id + ".jpg" : "");
+    if (src) {
+      var img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = food.name;
+      img.src = src;
+      img.onerror = function () { img.remove(); };   // lỗi ảnh -> hiện lại hình minh họa
+      box.appendChild(img);
+    }
+    return box;
+  }
+
+  function decorate() {
+    ["#diary-groups-container", "#meal-plan-list", "#modal-food-list"].forEach(function (sel) {
+      document.querySelectorAll(sel + " .meal-row").forEach(function (row) {
+        if (row.querySelector(":scope > .dish-thumb")) return;
+        var s = row.querySelector("strong");
+        if (!s) return;
+        var food = byName(s.textContent.trim());
+        if (!food) return;                       // món nhập nhanh / vận động: giữ nguyên
+        row.classList.add("has-thumb");
+        row.insertBefore(makeThumb(food), row.firstChild);
+      });
+    });
+    // cập nhật số lượng món trên giao diện
+    var n = VN_FOOD_DB.length;
+    document.querySelectorAll(".action-chip .lbl, .action-chip").forEach(function (el) {
+      if (el.children.length === 0 && /\(\d+ MÓN\)/.test(el.textContent)) el.textContent = el.textContent.replace(/\(\d+ MÓN\)/, "(" + n + " MÓN)");
+    });
+    var t = document.getElementById("modal-title");
+    if (t) t.textContent = t.textContent.replace(/Kho \d+ món/, "Kho " + n + " món");
+    document.querySelectorAll("#meal-plan-list p.muted").forEach(function (p) {
+      p.textContent = p.textContent.replace(/từ \d+ món Việt/, "từ " + n + " món Việt");
+    });
+  }
+
+  /* ===== 3. GẮN VÀO CÁC HÀM VẼ GIAO DIỆN HIỆN CÓ (không sửa code gốc) ===== */
+  var _renderAll = renderAll;
+  renderAll = function () { _renderAll.apply(this, arguments); decorate(); };
+  var _filterFoodModal = filterFoodModal;
+  filterFoodModal = function () { _filterFoodModal.apply(this, arguments); decorate(); };
+  var _openQuickModal = openQuickModal;
+  openQuickModal = function () { _openQuickModal.apply(this, arguments); decorate(); };
+
+  decorate();
+})();
+</script>
 
 </html>
