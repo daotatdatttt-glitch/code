@@ -3236,4 +3236,226 @@ input[type=checkbox] { accent-color:#4fd699; }
 })();
 </script>
 
+<style id="nc-real-food-photo-css">
+/* Ảnh thật: luôn nằm trên SVG dự phòng */
+.dish-thumb {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 14px !important;
+  isolation: isolate;
+}
+
+.dish-thumb svg {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1 !important;
+}
+
+.dish-thumb .dish-emoji {
+  z-index: 1;
+}
+
+.dish-thumb .nc-real-food-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 3 !important;
+  border-radius: inherit;
+  opacity: 1;
+  transition: transform .35s ease, filter .35s ease;
+}
+
+.meal-row:hover .dish-thumb .nc-real-food-photo {
+  transform: scale(1.045);
+  filter: saturate(1.06);
+}
+
+/* Tương thích điện thoại */
+@media (max-width: 760px) {
+  .dish-thumb {
+    border-radius: 12px !important;
+  }
+
+  .dish-thumb .nc-real-food-photo {
+    object-fit: cover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dish-thumb .nc-real-food-photo {
+    transition: none;
+  }
+}
+</style>
+
+<script id="nc-real-food-photo-js">
+(function () {
+  "use strict";
+
+  /* ===== CẤU HÌNH ===== */
+
+  // Thay file ảnh trong images/ không cần sửa dòng này.
+  var PHOTO_DIR = "images/";
+
+  var SELECTORS = [
+    "#diary-groups-container",
+    "#meal-plan-list",
+    "#modal-food-list"
+  ];
+
+  /* ===== TRA CỨU MÓN THEO ID ===== */
+
+  function findFood(name) {
+    if (!Array.isArray(window.VN_FOOD_DB)) return null;
+
+    for (var i = 0; i < window.VN_FOOD_DB.length; i++) {
+      var food = window.VN_FOOD_DB[i];
+
+      if (food.name === name && /^vn\d{2}$/.test(food.id)) {
+        return food;
+      }
+    }
+
+    return null;
+  }
+
+  /* ===== GẮN ẢNH VÀO THUMBNAIL ĐÃ CÓ ===== */
+
+  function attachPhoto(row) {
+    if (!row || row.nodeType !== 1) return;
+
+    var thumb = row.querySelector(":scope > .dish-thumb");
+
+    // Không tạo lại thumbnail, giữ nguyên cấu trúc của bản vá cũ.
+    if (!thumb) return;
+
+    if (thumb.querySelector(".nc-real-food-photo")) return;
+
+    // Không thử tải lại liên tục nếu ảnh đã báo lỗi.
+    if (thumb.dataset.ncPhotoState === "error") return;
+
+    var strong = row.querySelector("strong");
+    var name = strong ? strong.textContent.trim() : "";
+
+    // Ưu tiên tên món trong aria-label nếu không tìm thấy strong.
+    if (!name) {
+      name = (thumb.getAttribute("aria-label") || "")
+        .replace(/^Hình minh họa\s*/, "")
+        .trim();
+    }
+
+    if (!name) return;
+
+    var food = findFood(name);
+    if (!food) return;
+
+    var id = food.id;
+
+    if (!/^vn\d{2}$/.test(id)) return;
+
+    var img = document.createElement("img");
+
+    img.className = "nc-real-food-photo";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = food.name;
+    img.title = food.name;
+
+    // Gắn trạng thái trước khi append để tránh MutationObserver lặp.
+    thumb.dataset.ncPhotoState = "loading";
+    thumb.dataset.ncFoodId = id;
+
+    // Giữ aria-label tiếng Việt của thumbnail.
+    thumb.setAttribute("aria-label", "Hình ảnh " + food.name);
+
+    img.onload = function () {
+      thumb.dataset.ncPhotoState = "loaded";
+    };
+
+    img.onerror = function () {
+      // Ảnh không tồn tại hoặc tải lỗi:
+      // bỏ ảnh thật, SVG phía dưới tự hiện lại.
+      img.remove();
+      thumb.dataset.ncPhotoState = "error";
+    };
+
+    // Đặt ảnh lên trên SVG có sẵn.
+    img.src = PHOTO_DIR + id + ".jpg";
+
+    thumb.appendChild(img);
+  }
+
+  /* ===== CẬP NHẬT BA KHU VỰC ===== */
+
+  function decoratePhotos() {
+    SELECTORS.forEach(function (selector) {
+      document.querySelectorAll(selector + " .meal-row")
+        .forEach(attachPhoto);
+    });
+  }
+
+  /* ===== BỌC CÁC HÀM RENDER CŨ ===== */
+
+  function wrapRender(name) {
+    var original = window[name];
+
+    if (typeof original !== "function") return;
+
+    if (original.__ncPhotoWrapped) return;
+
+    var wrapped = function () {
+      var result = original.apply(this, arguments);
+
+      decoratePhotos();
+
+      return result;
+    };
+
+    wrapped.__ncPhotoWrapped = true;
+    window[name] = wrapped;
+  }
+
+  wrapRender("renderAll");
+  wrapRender("filterFoodModal");
+  wrapRender("openQuickModal");
+
+  /* ===== THEO DÕI DOM KHI DANH SÁCH THAY ĐỔI ===== */
+
+  function startObserver() {
+    if (!document.body || !window.MutationObserver) return;
+
+    var observer = new MutationObserver(function (mutations) {
+      var shouldUpdate = false;
+
+      mutations.forEach(function (mutation) {
+        if (mutation.addedNodes.length) {
+          shouldUpdate = true;
+        }
+      });
+
+      if (shouldUpdate) {
+        decoratePhotos();
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  /* ===== KHỞI ĐỘNG ===== */
+
+  decoratePhotos();
+  startObserver();
+
+})();
+</script>
+
 </html>
