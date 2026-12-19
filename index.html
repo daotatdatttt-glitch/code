@@ -1744,25 +1744,11 @@ function getSelectedDiaryDate(user) {
     return user;
 }
 
-    
-function persistCurrentUser() {
-  if (!currentEmail || !accounts[currentEmail]) return;
-
-  // Vẫn lưu bản dự phòng trên trình duyệt
-  saveAccounts(accounts);
-
-  const user = accounts[currentEmail];
-  const uid = user.account?.googleUid;
-
-  // Chỉ đồng bộ đám mây khi đã đăng nhập Google
-  if (uid && window.saveNutriCoachToCloud) {
-    window.saveNutriCoachToCloud(uid, user)
-      .catch(error => {
-        console.error("Lỗi lưu dữ liệu Firestore:", error);
-      });
-  }
-}
-
+    function persistCurrentUser() {
+      if (currentEmail && accounts[currentEmail]) {
+        saveAccounts(accounts);
+      }
+    }
 
     function togglePasswordVis(show) {
       document.getElementById("auth-password").type = show ? "text" : "password";
@@ -2668,15 +2654,6 @@ function persistCurrentUser() {
       browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-
-import {
-  initializeFirestore,
-  persistentLocalCache,
-  persistentMultipleTabManager,
-  doc,
-  setDoc
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
-
     const firebaseConfig = {
       apiKey: "AIzaSyDo612ATNGMdQSOY3t7fBK3cApjrH4NfK4",
       authDomain: "nutricoach-131fb.firebaseapp.com",
@@ -2687,50 +2664,13 @@ import {
       measurementId: "G-FB2M1QLN85"
     };
 
-    
-const firebaseApp = initializeApp(firebaseConfig);
+    const firebaseApp = initializeApp(firebaseConfig);
+    const firebaseAuth = getAuth(firebaseApp);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
-const firebaseAuth = getAuth(firebaseApp);
-
-// Kết nối Firestore và bật bộ nhớ ngoại tuyến
-const db = initializeFirestore(firebaseApp, {
-  localCache: persistentLocalCache({
-    tabManager: persistentMultipleTabManager()
-  })
-});
-
-// Cấu hình đăng nhập Google
-const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({
-  prompt: "select_account"
-});
-
-const googleButton = document.getElementById("google-signin-btn");
-const googleFeedback = document.getElementById("google-auth-feedback");
-
-// Cầu nối lưu dữ liệu NutriCoach lên Firestore
-window.saveNutriCoachToCloud = async (uid, userData) => {
-  const currentFirebaseUser = firebaseAuth.currentUser;
-
-  // Chỉ cho phép lưu đúng tài khoản đang đăng nhập
-  if (!currentFirebaseUser || currentFirebaseUser.uid !== uid) {
-    throw new Error("Tài khoản Firebase không hợp lệ.");
-  }
-
-  const cloudData = JSON.parse(JSON.stringify(userData));
-
-  // Không lưu mật khẩu vào Firestore
-  if (cloudData.account) {
-    delete cloudData.account.password;
-  }
-
-  await setDoc(
-    doc(db, "users", uid),
-    cloudData,
-    { merge: true }
-  );
-};
-
+    const googleButton = document.getElementById("google-signin-btn");
+    const googleFeedback = document.getElementById("google-auth-feedback");
 
     // Hàm này được gọi sau khi Google xác thực thành công.
     // Hồ sơ dinh dưỡng cũ theo email sẽ được giữ lại trên trình duyệt hiện tại.
@@ -3435,15 +3375,18 @@ input[type=checkbox] { accent-color:#4fd699; }
   /* ===== TRA CỨU MÓN THEO ID ===== */
 
   function findFood(name) {
-  if (typeof VN_FOOD_DB === "undefined" || !Array.isArray(VN_FOOD_DB)) return null;
+    if (!Array.isArray(window.VN_FOOD_DB)) return null;
 
-  for (var i = 0; i < VN_FOOD_DB.length; i++) {
-    var food = VN_FOOD_DB[i];
-    if (food.name === name && /^vn\d{2}$/.test(food.id)) return food;
+    for (var i = 0; i < window.VN_FOOD_DB.length; i++) {
+      var food = window.VN_FOOD_DB[i];
+
+      if (food.name === name && /^vn\d{2}$/.test(food.id)) {
+        return food;
+      }
+    }
+
+    return null;
   }
-  return null;
-}
-
 
   /* ===== GẮN ẢNH VÀO THUMBNAIL ĐÃ CÓ ===== */
 
