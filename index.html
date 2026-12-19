@@ -2497,7 +2497,7 @@ for (let i = 6; i >= 0; i--) {
           <div class="bar-col">
             <strong>${val}</strong>
             <div class="bar-stick" style="height:${hPct}%;background:${over ? "#b87d24" : "#8f241d"}"></div>
-            <span>${days[i]}</span>
+            <span>${labels[i]}</span>
           </div>
         `;
       }).join("");
@@ -2655,106 +2655,237 @@ for (let i = 6; i >= 0; i--) {
   </script>
 
   <!-- Firebase Google Authentication: dùng CDN vì website là HTML/CSS/JS thuần -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      onAuthStateChanged,
-      signOut,
-      setPersistence,
-      browserLocalPersistence
-    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+ <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence }
+    from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+  import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, getDoc, getDocs, collection, writeBatch }
+    from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDo612ATNGMdQSOY3t7fBK3cApjrH4NfK4",
-      authDomain: "nutricoach-131fb.firebaseapp.com",
-      projectId: "nutricoach-131fb",
-      storageBucket: "nutricoach-131fb.firebasestorage.app",
-      messagingSenderId: "332688149323",
-      appId: "1:332688149323:web:823c20bdc640b0b1b336ce",
-      measurementId: "G-FB2M1QLN85"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyDo612ATNGMdQSOY3t7fBK3cApjrH4NfK4",
+    authDomain: "nutricoach-131fb.firebaseapp.com",
+    projectId: "nutricoach-131fb",
+    storageBucket: "nutricoach-131fb.firebasestorage.app",
+    messagingSenderId: "332688149323",
+    appId: "1:332688149323:web:823c20bdc640b0b1b336ce",
+    measurementId: "G-FB2M1QLN85"
+  };
 
-    const firebaseApp = initializeApp(firebaseConfig);
-    const firebaseAuth = getAuth(firebaseApp);
-    const googleProvider = new GoogleAuthProvider();
-    googleProvider.setCustomParameters({ prompt: "select_account" });
+  const firebaseApp = initializeApp(firebaseConfig);
+  const firebaseAuth = getAuth(firebaseApp);
+  const db = initializeFirestore(firebaseApp, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+  });
+  const googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: "select_account" });
 
-    const googleButton = document.getElementById("google-signin-btn");
-    const googleFeedback = document.getElementById("google-auth-feedback");
+  const googleButton = document.getElementById("google-signin-btn");
+  const googleFeedback = document.getElementById("google-auth-feedback");
 
-    // Hàm này được gọi sau khi Google xác thực thành công.
-    // Hồ sơ dinh dưỡng cũ theo email sẽ được giữ lại trên trình duyệt hiện tại.
-    window.handleFirebaseGoogleUser = (firebaseUser) => {
+  /* ===== Tách dữ liệu: hồ sơ (1 tài liệu) + mỗi ngày 1 tài liệu ===== */
+  const synced = { profile: "", days: {} };
+  let saveTimer = null;
+  let handling = false;
+
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+  function splitUser(user) {
+    const profile = clone(user);
+    delete profile.entries; delete profile.waterByDate;
+    delete profile.waterMl; delete profile.waterDate; delete profile.dateOffset;
+    if (profile.account) delete profile.account.password;
+    const days = {};
+    (user.entries || []).forEach(e => {
+      if (!e.date) return;
+      if (!days[e.date]) days[e.date] = { entries: [], waterMl: 0 };
+      days[e.date].entries.push(clone(e));
+    });
+    Object.keys(user.waterByDate || {}).forEach(d => {
+      if (!days[d]) days[d] = { entries: [], waterMl: 0 };
+      days[d].waterMl = Number(user.waterByDate[d]) || 0;
+    });
+    return { profile, days };
+  }
+
+  function markSynced(user) {
+    const { profile, days } = splitUser(user);
+    synced.profile = JSON.stringify(profile);
+    synced.days = {};
+    Object.keys(days).forEach(d => { synced.days[d] = JSON.stringify(days[d]); });
+  }
+  function resetSynced() { synced.profile = ""; synced.days = {}; }
+
+  /* ===== Ghi lên Firestore (chỉ ghi phần thay đổi, ghi gộp một lần) ===== */
+  async function saveNow(user) {
+    const uid = firebaseAuth.currentUser && firebaseAuth.currentUser.uid;
+    if (!user || !uid || !user.account || user.account.googleUid !== uid) return;
+    const { profile, days } = splitUser(user);
+
+    const ops = [];
+    const nextProfile = JSON.stringify(profile);
+    const nextDays = {};
+
+    if (nextProfile !== synced.profile) ops.push([doc(db, "users", uid), profile]);
+    Object.keys(days).forEach(date => {
+      const s = JSON.stringify(days[date]);
+      if (synced.days[date] !== s) {
+        ops.push([doc(db, "users", uid, "days", date), days[date]]);
+        nextDays[date] = s;
+      }
+    });
+    Object.keys(synced.days).forEach(date => {
+      if (days[date]) return;
+      const empty = { entries: [], waterMl: 0 };
+      const s = JSON.stringify(empty);
+      if (synced.days[date] !== s) {
+        ops.push([doc(db, "users", uid, "days", date), empty]);
+        nextDays[date] = s;
+      }
+    });
+    if (!ops.length) return;
+
+    try {
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = writeBatch(db);
+        ops.slice(i, i + 400).forEach(([ref, data]) => batch.set(ref, data));
+        await batch.commit();
+      }
+      synced.profile = nextProfile;
+      Object.assign(synced.days, nextDays);
+      console.log("[NutriCoach] Đã lưu lên Firestore:", ops.length, "mục");
+    } catch (err) {
+      console.error("[NutriCoach] Lưu Firestore lỗi:", err);
+      if (typeof showNotice === "function") showNotice("Chưa lưu được lên mạng (" + (err.code || err.message) + ").", "warning");
+      throw err;
+    }
+  }
+
+  window.ncScheduleCloudSave = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveNow(accounts[currentEmail]).catch(() => {});
+    }, 800);
+  };
+
+  const flush = () => {
+    if (document.visibilityState && document.visibilityState !== "hidden") return;
+    clearTimeout(saveTimer);
+    if (currentEmail && accounts[currentEmail]) saveNow(accounts[currentEmail]).catch(() => {});
+  };
+  document.addEventListener("visibilitychange", flush);
+  window.addEventListener("pagehide", flush);
+
+  /* ===== Đọc từ Firestore ===== */
+  async function loadFromCloud(uid) {
+    const [profSnap, daysSnap] = await Promise.all([
+      getDoc(doc(db, "users", uid)),
+      getDocs(collection(db, "users", uid, "days"))
+    ]);
+    const out = { profile: profSnap.exists() ? profSnap.data() : null, entries: [], waterByDate: {}, dayIds: [] };
+    daysSnap.forEach(d => {
+      const data = d.data();
+      out.dayIds.push(d.id);
+      (data.entries || []).forEach(e => out.entries.push(Object.assign({}, e, { date: d.id })));
+      if (Number(data.waterMl) > 0) out.waterByDate[d.id] = Number(data.waterMl);
+    });
+    return out;
+  }
+
+  window.handleFirebaseGoogleUser = async (firebaseUser) => {
+    if (handling) return;
+    handling = true;
+    try {
       const email = (firebaseUser.email || "").trim().toLowerCase();
       if (!email) {
         googleFeedback.textContent = "Google không trả về địa chỉ email. Vui lòng thử tài khoản khác.";
         return;
       }
-
       accounts = loadAccounts();
-      let appUser = accounts[email];
       const displayName = firebaseUser.displayName || email.split("@")[0];
 
-      if (!appUser) {
-        appUser = createBlankUserData({ email, password: "", name: displayName });
-      } else {
-        appUser.account = appUser.account || { email, password: "", name: displayName };
-        appUser.account.email = email;
-        appUser.account.name = appUser.account.name || displayName;
-        appUser.profile = appUser.profile || {};
-        appUser.profile.name = appUser.profile.name || appUser.account.name;
-      }
+      const cloud = await loadFromCloud(firebaseUser.uid);
+      const local = accounts[email] || null;
+      const hasCloud = Boolean(cloud.profile) || cloud.dayIds.length > 0;
 
-      appUser.account.googleUid = firebaseUser.uid;
-      appUser.account.photoURL = firebaseUser.photoURL || "";
+      const blank = createBlankUserData({ email, password: "", name: displayName });
+      let appUser = Object.assign(blank, local || {}, cloud.profile || {});
+      appUser.dateOffset = 0;
+
+      // Ngày nào mạng đã có thì dùng của mạng; ngày nào mạng chưa có thì giữ của máy
+      const have = {};
+      cloud.dayIds.forEach(d => { have[d] = true; });
+      const localEntries = ((local && local.entries) || []).filter(e => e.date && !have[e.date]);
+      const localWater = {};
+      Object.keys((local && local.waterByDate) || {}).forEach(d => { if (!have[d]) localWater[d] = local.waterByDate[d]; });
+      appUser.entries = cloud.entries.concat(localEntries);
+      appUser.waterByDate = Object.assign({}, localWater, cloud.waterByDate);
+
+      appUser.account = Object.assign({}, appUser.account, {
+        email, password: "",
+        name: (appUser.account && appUser.account.name) || displayName,
+        googleUid: firebaseUser.uid,
+        photoURL: firebaseUser.photoURL || ""
+      });
+      appUser.profile = appUser.profile || {};
+      appUser.profile.name = appUser.profile.name || appUser.account.name;
+
+      resetSynced();
+      if (hasCloud) markSynced(Object.assign({}, appUser, { entries: cloud.entries, waterByDate: cloud.waterByDate }));
+
       accounts[email] = appUser;
       currentEmail = email;
       setSessionEmail(email);
       saveAccounts(accounts);
       googleFeedback.textContent = "";
 
-      if (!appUser.metricsCompleted) {
-        showGate("metrics");
-      } else {
-        enterMainApp();
-      }
-    };
+      window.ncScheduleCloudSave();
 
-    window.signInWithGoogle = async () => {
-      googleFeedback.textContent = "";
-      googleButton.disabled = true;
-      googleButton.textContent = "Đang kết nối Google...";
-      try {
-        await setPersistence(firebaseAuth, browserLocalPersistence);
-        const result = await signInWithPopup(firebaseAuth, googleProvider);
-        window.handleFirebaseGoogleUser(result.user);
-      } catch (error) {
-        console.error("Google sign-in error:", error);
-        const messages = {
-          "auth/popup-closed-by-user": "Bạn đã đóng cửa sổ đăng nhập trước khi hoàn tất.",
-          "auth/unauthorized-domain": "Tên miền website chưa được thêm vào Authorized domains trong Firebase.",
-          "auth/popup-blocked": "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép popup rồi thử lại.",
-          "auth/cancelled-popup-request": "Yêu cầu đăng nhập đã bị hủy. Vui lòng thử lại."
-        };
-        googleFeedback.textContent = messages[error.code] || `Đăng nhập chưa thành công: ${error.message || error.code}`;
-      } finally {
-        googleButton.disabled = false;
-        googleButton.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" /> Tiếp tục với Google';
-      }
-    };
+      if (!appUser.metricsCompleted) showGate("metrics");
+      else enterMainApp();
+    } catch (error) {
+      console.error("Tải dữ liệu Firestore lỗi:", error);
+      googleFeedback.textContent = "Không tải được dữ liệu (" + (error.code || error.message) + "). Kiểm tra quy tắc Firestore rồi thử lại.";
+    } finally {
+      handling = false;
+    }
+  };
 
-    window.signOutFirebaseUser = async () => {
-      if (firebaseAuth.currentUser) await signOut(firebaseAuth);
-    };
+  window.signInWithGoogle = async () => {
+    googleFeedback.textContent = "";
+    googleButton.disabled = true;
+    googleButton.textContent = "Đang kết nối Google...";
+    try {
+      await setPersistence(firebaseAuth, browserLocalPersistence);
+      const result = await signInWithPopup(firebaseAuth, googleProvider);
+      await window.handleFirebaseGoogleUser(result.user);
+    } catch (error) {
+      console.error("Google sign-in error:", error);
+      const messages = {
+        "auth/popup-closed-by-user": "Bạn đã đóng cửa sổ đăng nhập trước khi hoàn tất.",
+        "auth/unauthorized-domain": "Tên miền website chưa được thêm vào Authorized domains trong Firebase.",
+        "auth/popup-blocked": "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép popup rồi thử lại.",
+        "auth/cancelled-popup-request": "Yêu cầu đăng nhập đã bị hủy. Vui lòng thử lại."
+      };
+      googleFeedback.textContent = messages[error.code] || `Đăng nhập chưa thành công: ${error.message || error.code}`;
+    } finally {
+      googleButton.disabled = false;
+      googleButton.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" /> Tiếp tục với Google';
+    }
+  };
 
-    // Khôi phục phiên Google nếu người dùng đã đăng nhập trước đó.
-    onAuthStateChanged(firebaseAuth, (firebaseUser) => {
-      if (firebaseUser) window.handleFirebaseGoogleUser(firebaseUser);
-    });
-  </script>
+  window.signOutFirebaseUser = async () => {
+    clearTimeout(saveTimer);
+    const user = accounts[currentEmail];
+    if (user) { try { await saveNow(user); } catch (e) { console.error(e); } }
+    resetSynced();
+    if (firebaseAuth.currentUser) await signOut(firebaseAuth);
+  };
+
+  onAuthStateChanged(firebaseAuth, (firebaseUser) => {
+    if (firebaseUser) window.handleFirebaseGoogleUser(firebaseUser);
+  });
+</script>
 </body>
 <!--
   BẢN VÁ GIAO DIỆN NUTRICOACH — nền tối, ô màu pastel, bố cục ô vuông.
