@@ -2674,8 +2674,7 @@ import {
   persistentLocalCache,
   persistentMultipleTabManager,
   doc,
-  setDoc,
-  getDoc
+  setDoc
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2731,113 +2730,45 @@ window.saveNutriCoachToCloud = async (uid, userData) => {
     { merge: true }
   );
 };
-// Cầu nối đọc dữ liệu NutriCoach từ Firestore
-window.loadNutriCoachFromCloud = async (uid) => {
-  const currentFirebaseUser = firebaseAuth.currentUser;
 
-  // Chỉ đọc dữ liệu của tài khoản Google đang đăng nhập
-  if (!currentFirebaseUser || currentFirebaseUser.uid !== uid) {
-    throw new Error("Tài khoản Firebase không hợp lệ.");
-  }
-
-  // Lấy dữ liệu người dùng từ Firestore
-  const userRef = doc(db, "users", uid);
-  const userSnapshot = await getDoc(userRef);
-
-  // Trả về dữ liệu nếu tồn tại
-  if (userSnapshot.exists()) {
-    return userSnapshot.data();
-  }
-
-  // Chưa có dữ liệu trên đám mây
-  return null;
-};
 
     // Hàm này được gọi sau khi Google xác thực thành công.
     // Hồ sơ dinh dưỡng cũ theo email sẽ được giữ lại trên trình duyệt hiện tại.
-    // Đăng nhập Google và khôi phục dữ liệu từ Firestore
-window.handleFirebaseGoogleUser = async (firebaseUser) => {
-  try {
-    const email = (firebaseUser.email || "").trim().toLowerCase();
-
-    if (!email) {
-      googleFeedback.textContent =
-        "Google không trả về địa chỉ email. Vui lòng thử lại.";
-      return;
-    }
-
-    accounts = loadAccounts();
-    let appUser = accounts[email];
-
-    const displayName =
-      firebaseUser.displayName || email.split("@")[0];
-
-    // Tải dữ liệu từ Firestore
-    const cloudData = await window.loadNutriCoachFromCloud(
-      firebaseUser.uid
-    );
-
-    if (cloudData) {
-      appUser = cloudData;
-
-      appUser.account = appUser.account || {};
-      appUser.account.email = email;
-      appUser.account.password = "";
-      appUser.account.name =
-        appUser.account.name || displayName;
-
-      appUser.profile = appUser.profile || {};
-      appUser.profile.name =
-        appUser.profile.name || appUser.account.name;
-
-    } else {
-      if (!appUser) {
-        appUser = createBlankUserData({
-          email,
-          password: "",
-          name: displayName
-        });
+    window.handleFirebaseGoogleUser = (firebaseUser) => {
+      const email = (firebaseUser.email || "").trim().toLowerCase();
+      if (!email) {
+        googleFeedback.textContent = "Google không trả về địa chỉ email. Vui lòng thử tài khoản khác.";
+        return;
       }
 
-      appUser.account = appUser.account || {};
-      appUser.account.email = email;
-      appUser.account.password = "";
-      appUser.account.name =
-        appUser.account.name || displayName;
+      accounts = loadAccounts();
+      let appUser = accounts[email];
+      const displayName = firebaseUser.displayName || email.split("@")[0];
 
-      appUser.profile = appUser.profile || {};
+      if (!appUser) {
+        appUser = createBlankUserData({ email, password: "", name: displayName });
+      } else {
+        appUser.account = appUser.account || { email, password: "", name: displayName };
+        appUser.account.email = email;
+        appUser.account.name = appUser.account.name || displayName;
+        appUser.profile = appUser.profile || {};
+        appUser.profile.name = appUser.profile.name || appUser.account.name;
+      }
 
-      // Chuyển dữ liệu cũ lên Firestore
-      await window.saveNutriCoachToCloud(
-        firebaseUser.uid,
-        appUser
-      );
-    }
+      appUser.account.googleUid = firebaseUser.uid;
+      appUser.account.photoURL = firebaseUser.photoURL || "";
+      accounts[email] = appUser;
+      currentEmail = email;
+      setSessionEmail(email);
+      saveAccounts(accounts);
+      googleFeedback.textContent = "";
 
-    appUser.account.googleUid = firebaseUser.uid;
-    appUser.account.photoURL = firebaseUser.photoURL || "";
-
-    accounts[email] = appUser;
-    currentEmail = email;
-
-    setSessionEmail(email);
-    saveAccounts(accounts);
-
-    googleFeedback.textContent = "";
-
-    if (!appUser.metricsCompleted) {
-      showGate("metrics");
-    } else {
-      enterMainApp();
-    }
-
-  } catch (error) {
-    console.error("Khôi phục dữ liệu thất bại:", error);
-
-    googleFeedback.textContent =
-      "Không thể tải dữ liệu. Vui lòng kiểm tra kết nối và thử lại.";
-  }
-};
+      if (!appUser.metricsCompleted) {
+        showGate("metrics");
+      } else {
+        enterMainApp();
+      }
+    };
 
     window.signInWithGoogle = async () => {
       googleFeedback.textContent = "";
@@ -2846,7 +2777,7 @@ window.handleFirebaseGoogleUser = async (firebaseUser) => {
       try {
         await setPersistence(firebaseAuth, browserLocalPersistence);
         const result = await signInWithPopup(firebaseAuth, googleProvider);
-        
+        window.handleFirebaseGoogleUser(result.user);
       } catch (error) {
         console.error("Google sign-in error:", error);
         const messages = {
@@ -2867,11 +2798,12 @@ window.handleFirebaseGoogleUser = async (firebaseUser) => {
     };
 
     // Khôi phục phiên Google nếu người dùng đã đăng nhập trước đó.
-    onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
-  if (firebaseUser) {
-    await window.handleFirebaseGoogleUser(firebaseUser);
-  }
-});
+    onAuthStateChanged(firebaseAuth, (firebaseUser) => {
+      if (firebaseUser) window.handleFirebaseGoogleUser(firebaseUser);
+    });
+  </script>
+</body>
+<!--
   BẢN VÁ GIAO DIỆN NUTRICOACH — nền tối, ô màu pastel, bố cục ô vuông.
   CÁCH DÙNG: dán TOÀN BỘ nội dung dưới đây vào index.html, ngay TRƯỚC thẻ </body>
   (sau khối <script type="module"> Firebase). Không sửa gì khác.
@@ -3511,7 +3443,7 @@ input[type=checkbox] { accent-color:#4fd699; }
   }
   return null;
 }
-  }
+
 
   /* ===== GẮN ẢNH VÀO THUMBNAIL ĐÃ CÓ ===== */
 
