@@ -3519,18 +3519,14 @@ input[type=checkbox] { accent-color:#4fd699; }
   /* ===== TRA CỨU MÓN THEO ID ===== */
 
   function findFood(name) {
-    if (!Array.isArray(window.VN_FOOD_DB)) return null;
-
-    for (var i = 0; i < window.VN_FOOD_DB.length; i++) {
-      var food = window.VN_FOOD_DB[i];
-
-      if (food.name === name && /^vn\d{2}$/.test(food.id)) {
-        return food;
-      }
+  for (var i = 0; i < VN_FOOD_DB.length; i++) {
+    var food = VN_FOOD_DB[i];
+    if (food.name === name && /^vn\d{2}$/.test(food.id)) {
+      return food;
     }
-
-    return null;
   }
+  return null;
+}
 
   /* ===== GẮN ẢNH VÀO THUMBNAIL ĐÃ CÓ ===== */
 
