@@ -3659,5 +3659,464 @@ input[type=checkbox] { accent-color:#4fd699; }
 
 })();
 </script>
+<!--
+  BẢN VÁ NUTRICOACH — CÔNG THỨC & NGUYÊN LIỆU CÁ NHÂN HÓA THEO TỪNG TÀI KHOẢN
+  VỊ TRÍ DÁN: cuối file index.html, SAU khối <script id="nc-real-food-photo-js">...</script>
+  và TRƯỚC thẻ </html>. Không sửa gì khác.
+  Firebase, đăng nhập, lưu dữ liệu, giao diện, ảnh món: giữ nguyên.
+
+  Cách tính (dùng chính các chỉ số đã có trong computeMetrics):
+  1. Ngân sách calo của bữa = calo mục tiêu/ngày × tỉ lệ bữa (sáng 25% · trưa 35% · tối 30% · phụ 10%).
+  2. Khẩu phần = ngân sách bữa ÷ calo 1 suất chuẩn của món, làm tròn 0,25 và giới hạn 0,5 – 1,75 suất.
+  3. Khối lượng từng nguyên liệu = khối lượng gốc × khẩu phần × số suất cần mua.
+  4. Đạm bữa = đạm mục tiêu/ngày × tỉ lệ bữa. Nếu món thiếu đạm, gợi ý phần bổ sung (trứng, ức gà, tôm, đậu hũ).
+  5. Cột "Dị ứng / không ăn" trong hồ sơ: nguyên liệu trùng sẽ bị đánh dấu, kèm gợi ý thay thế và không đưa vào danh sách đi chợ.
+-->
+<style id="nc-recipe-css">
+#nc-rc-card .nc-rc-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin: 12px 0; }
+.nc-rc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 8px; max-height: 216px; overflow: auto; padding: 4px; margin-bottom: 14px; }
+.nc-rc-chip { text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border, #2f2f3a); background: rgba(127,127,127,.1); color: var(--text, #f4f2ee); cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.3; display: flex; flex-direction: column; gap: 3px; }
+.nc-rc-chip small { font-weight: 600; color: var(--muted, #9a98a3); }
+.nc-rc-chip:hover { border-color: var(--c-purple, #cdb4ff); }
+.nc-rc-chip.active { background: var(--c-purple, #cdb4ff); color: #17171d; border-color: transparent; }
+.nc-rc-chip.active small { color: rgba(23,23,29,.7); }
+.nc-rc-chip.warn { border-color: var(--c-orange, #ff7a3d); }
+.nc-rc-empty { padding: 22px 14px; text-align: center; border: 1.5px dashed var(--border, #3a3a46); border-radius: 18px; color: var(--muted, #9a98a3); font-size: 13px; }
+.nc-rc-title { font-size: 21px; font-weight: 900; margin: 4px 0 2px; }
+.nc-rc-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.nc-rc-tile { border-radius: 20px; padding: 12px 13px; color: #17171d; display: flex; flex-direction: column; gap: 2px; }
+.nc-rc-tile b { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.nc-rc-tile span { font-size: 11.5px; font-weight: 700; opacity: .75; }
+.nc-rc-tile:nth-child(1) { background: var(--c-orange, #ff7a3d); }
+.nc-rc-tile:nth-child(2) { background: var(--c-green, #4fd699); }
+.nc-rc-tile:nth-child(3) { background: var(--c-yellow, #f4ec6a); }
+.nc-rc-tile:nth-child(4) { background: var(--c-purple, #cdb4ff); }
+.nc-rc-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.nc-rc-box { border: 1px solid var(--border, #2f2f3a); border-radius: 18px; padding: 14px 15px; background: rgba(127,127,127,.07); margin-bottom: 14px; }
+.nc-rc-box h4 { font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+.nc-rc-ing { list-style: none; }
+.nc-rc-ing li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--border, #2f2f3a); font-size: 13px; }
+.nc-rc-ing li:last-child { border-bottom: 0; }
+.nc-rc-ing li b { white-space: nowrap; }
+.nc-rc-ing li.hit { flex-wrap: wrap; color: var(--c-orange, #ff7a3d); }
+.nc-rc-ing li.hit > span:first-child { text-decoration: line-through; }
+.nc-rc-ing li .sub { flex-basis: 100%; font-size: 12px; font-weight: 600; text-decoration: none; }
+.nc-rc-ing li.addon { color: var(--c-green, #4fd699); }
+.nc-rc-steps { padding-left: 20px; font-size: 13px; line-height: 1.6; }
+.nc-rc-steps li { margin-bottom: 5px; }
+.nc-rc-notes { list-style: none; font-size: 12.5px; line-height: 1.55; }
+.nc-rc-notes li { padding: 6px 0 6px 14px; position: relative; }
+.nc-rc-notes li::before { content: ""; position: absolute; left: 0; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: var(--c-green, #4fd699); }
+.nc-rc-notes li.warn::before { background: var(--c-orange, #ff7a3d); }
+.nc-rc-addon-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.nc-rc-addon-row input { width: auto; min-height: 0; }
+.nc-rc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.nc-rc-foot { font-size: 11.5px; color: var(--muted, #9a98a3); margin-top: 12px; line-height: 1.5; }
+@media (max-width: 760px) {
+  #nc-rc-card .nc-rc-controls { grid-template-columns: 1fr; }
+  .nc-rc-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nc-rc-cols { grid-template-columns: 1fr; }
+  .nc-rc-actions .btn { flex: 1; }
+}
+</style>
+
+<script id="nc-recipe-js">
+(function () {
+  /* ===== 1. CÔNG THỨC: khối lượng nguyên liệu SỐNG cho 1 suất chuẩn của món (gam) + các bước nấu ===== */
+  var RAW = {
+    vn01: ["Bánh phở tươi:150|Thịt bò thăn:80|Xương ống bò:150|Hành tây:20|Gừng:10|Hành lá:10", "Hầm xương cùng gừng và hành tây nướng 2–3 giờ, nêm nhạt, vớt bọt thường xuyên.|Trụng bánh phở, cho vào tô, xếp bò thái mỏng lên trên.|Chan nước dùng đang sôi để bò chín tái, thêm hành lá và rau thơm."],
+    vn02: ["Bún tươi:150|Thịt heo nạc vai:100|Đu đủ xanh:50|Cà rốt:20|Rau sống:60|Nước mắm:10|Đường:5|Dầu ăn:3", "Ướp thịt với tỏi, hành, chút nước mắm 20 phút.|Nướng nồi chiên không dầu 180°C đến khi vàng thơm.|Pha nước chấm chua ngọt nhạt, ngâm đu đủ, cà rốt; ăn cùng bún và rau."],
+    vn03: ["Bún tươi:150|Cua đồng xay:80|Đậu phụ:60|Cà chua:100|Hành khô:5|Dầu ăn:5", "Lọc cua lấy nước, đun nhỏ lửa cho gạch cua nổi lên.|Phi hành với cà chua, đổ nước riêu vào nấu 10 phút, nêm nhạt.|Áp chảo đậu phụ ít dầu, chan riêu lên bún."],
+    vn04: ["Bún sợi nhỏ:130|Thịt gà:70|Xương gà:100|Trứng gà:25|Nấm hương khô:5|Rau răm:10", "Luộc gà cùng xương lấy nước trong, xé thịt.|Tráng trứng mỏng, thái sợi; ngâm nấm hương rồi thái nhỏ.|Xếp bún, gà, trứng, nấm; chan nước dùng, thêm rau răm."],
+    vn05: ["Bột gạo:90|Thịt heo băm:60|Mộc nhĩ:10|Hành khô:5|Giá đỗ:40|Dầu ăn:5", "Xào thịt băm với mộc nhĩ và hành khô làm nhân.|Tráng bột thật mỏng trên chảo chống dính hoặc hấp.|Cuốn nhân, ăn cùng giá đỗ và nước chấm pha nhạt."],
+    vn06: ["Cá lăng (hoặc cá quả):120|Thì là:30|Hành hoa:20|Bún:120|Nghệ:5|Dầu ăn:6", "Ướp cá với nghệ, riềng và chút nước mắm 30 phút.|Nướng hoặc áp chảo ít dầu hai mặt đến chín vàng.|Xào nhanh cùng thì là, hành hoa; ăn với bún."],
+    vn07: ["Rau muống:150|Trứng gà:100|Gạo lứt (sống):70|Tỏi:3", "Ngâm gạo lứt 1–2 giờ rồi nấu cho mềm.|Luộc trứng 9–10 phút, luộc rau muống 2 phút.|Vắt chanh vào nước luộc rau, ăn cùng cơm."],
+    vn08: ["Rau mồng tơi:120|Cua đồng:60|Gạo tẻ (sống):70|Cà chua:40", "Giã cua, lọc lấy nước, đun cho gạch nổi.|Cho mồng tơi và cà chua vào nấu 2–3 phút.|Ăn nóng với cơm trắng."],
+    vn09: ["Gạo tẻ (sống):60|Ức gà:90|Nấm hương:15|Hành ngò:10|Gừng:5", "Nấu cháo nhừ cùng gừng.|Luộc ức gà rồi xé sợi; ngâm nấm hương, thái nhỏ.|Cho gà và nấm vào cháo, rắc hành ngò, tiêu."],
+    vn10: ["Đậu hũ non:200|Cà chua:150|Cải ngọt:150|Hành lá:10|Dầu ăn:5", "Phi hành, xào cà chua cho ra nước sốt.|Thả đậu hũ non vào om nhẹ 5 phút, không khuấy mạnh.|Luộc cải ngọt, ăn kèm."],
+    vn11: ["Thịt heo ba chỉ nạc:100|Cà pháo:60|Bún tươi:150|Nước mắm:10|Rau thơm:20", "Luộc thịt với gừng, vớt ra thái mỏng.|Muối cà pháo nhẹ tay, ăn kèm.|Bún, thịt, rau thơm; chấm nước mắm pha loãng."],
+    vn12: ["Miến dong:60|Thịt gà:80|Giá đỗ:50|Cà rốt:30|Rau thơm:15|Dầu mè:3", "Luộc miến mềm, ngâm nước lạnh rồi để ráo.|Luộc gà xé sợi, trụng giá và cà rốt thái chỉ.|Trộn đều với nước mắm chanh, thêm rau thơm."],
+    vn13: ["Bún sợi to:150|Thịt bò nạm:90|Sả:15|Mắm ruốc:5|Hành tây:20|Rau sống:60", "Hầm bò nạm với sả đập dập 1 giờ.|Hòa mắm ruốc, lọc, cho vào nước dùng, nêm nhạt.|Trụng bún, xếp bò, chan nước dùng, ăn cùng rau sống."],
+    vn14: ["Gạo thơm (sống):80|Thịt gà:110|Hành tây:30|Rau răm:10|Nghệ:3|Dầu ăn:5", "Nấu cơm với chút nghệ cho vàng màu.|Luộc gà vừa chín tới, xé phay.|Trộn gà với hành tây, rau răm; ăn cùng cơm."],
+    vn15: ["Sợi cao lầu:150|Thịt heo nạc:80|Rau đắng:40|Giá đỗ:50|Hành lá:10|Dầu ăn:5", "Áp chảo thịt heo nạc, thái lát mỏng.|Trụng sợi cao lầu, giá và rau đắng.|Xếp thịt lên mì, rưới ít nước sốt, không chan nhiều nước béo."],
+    vn16: ["Chả cá hấp:120|Bún tươi:150|Bí đỏ:50|Cà chua:40|Hành ngò:10", "Nấu nước dùng từ cà chua và bí đỏ cho ngọt tự nhiên.|Thái chả cá, trụng bún.|Xếp bún, chả cá, chan nước dùng, rắc hành ngò."],
+    vn17: ["Cá thu:130|Cà chua:100|Gạo lứt (sống):70|Hành tím:5|Dầu ăn:4", "Ướp cá với hành tím, tiêu, chút nước mắm.|Rim cá cùng cà chua lửa nhỏ 15 phút.|Ăn với cơm gạo lứt."],
+    vn18: ["Sợi mì Quảng:150|Tôm sú:60|Thịt heo nạc:50|Rau cải non:50|Đậu phộng rang:8|Dầu ăn:5", "Xào tôm và thịt với hành, nghệ; thêm chút nước, om 5 phút.|Trụng mì và rau.|Xếp mì, rưới nhân sền sệt, rắc đậu phộng giã nhỏ."],
+    vn19: ["Thịt hến:100|Bầu (hoặc khế):100|Gạo ST25 (sống):70|Hành lá:10", "Luộc hến lấy nước ngọt, giữ phần thịt.|Cho bầu (hoặc khế) vào nấu mềm, nêm nhạt.|Rắc hành lá, ăn với cơm trắng."],
+    vn20: ["Sứa (hoặc mực):120|Dưa leo:80|Rau thơm:20|Đậu phộng:10|Nước mắm chanh:10", "Sơ chế sứa/mực, trụng nhanh rồi để ráo.|Thái dưa leo, rau thơm.|Trộn cùng nước mắm chanh, rắc đậu phộng."],
+    vn21: ["Bột gạo:80|Tôm băm:50|Hành phi:5|Nước mắm:10", "Pha bột loãng, hấp từng chén nhỏ khoảng 8 phút.|Xào tôm băm cho thơm.|Rắc tôm và hành phi, chấm nước mắm pha loãng."],
+    vn22: ["Tôm tươi:120|Măng tây:100|Khoai lang:150|Tỏi:5|Dầu ăn:5", "Hấp khoai lang 20 phút.|Phi tỏi, xào tôm đến khi chuyển màu.|Thêm măng tây xào nhanh lửa lớn 2 phút."],
+    vn23: ["Đậu phụ:200|Sả ớt:10|Rau xanh:150|Dầu ăn:4", "Cắt đậu thành miếng, ướp sả ớt 15 phút.|Chiên nồi chiên không dầu 180°C khoảng 12 phút.|Luộc rau xanh ăn kèm."],
+    vn24: ["Gạo tẻ (sống):60|Hàu (hoặc nghêu):120|Gừng:10|Hành lá:10", "Nấu cháo nhừ cùng gừng.|Cho hàu/nghêu vào khi cháo sôi, nấu thêm 2–3 phút.|Rắc hành lá và tiêu."],
+    vn25: ["Gạo tấm (sống):90|Sườn heo:120|Trứng gà:50|Dưa leo:50|Dầu ăn:5", "Ướp sườn với sả, tỏi, chút mật ong 30 phút.|Nướng 180°C khoảng 20 phút, lật giữa chừng.|Ốp la ít dầu; dọn cùng cơm tấm và dưa leo."],
+    vn26: ["Cá lóc:130|Thơm:40|Bạc hà:30|Giá đỗ:30|Cà chua:50|Gạo lứt (sống):70|Me:10", "Nấu nước me với cà chua và thơm.|Cho cá vào nấu chín, thêm bạc hà và giá đỗ.|Ăn với cơm gạo lứt."],
+    vn27: ["Bánh tráng:25|Tôm luộc:60|Thịt heo nạc:40|Bún:50|Rau sống:60|Tương đậu phộng:15", "Luộc tôm và thịt, thái mỏng.|Nhúng bánh tráng, xếp rau, bún, tôm, thịt.|Cuốn chặt, chấm tương pha loãng."],
+    vn28: ["Cá basa (hoặc cá lóc):150|Bí đao:150|Tiêu xanh:2|Hành tím:5|Đường:3|Nước mắm:10", "Ướp cá với hành tím, nước mắm, rất ít đường.|Kho lửa nhỏ 20 phút cho thấm.|Luộc bí đao ăn kèm."],
+    vn29: ["Mướp đắng:200|Thịt heo nạc:80|Nấm mèo:5|Hành lá:5", "Khoét ruột khổ qua, ngâm nước muối loãng.|Trộn thịt nạc với nấm mèo, nhồi vào.|Nấu canh lửa nhỏ 25 phút."],
+    vn30: ["Gạo lứt (sống):80|Ức gà:140|Bông cải xanh:150|Dầu ăn:5|Tỏi:5", "Nấu cơm gạo lứt.|Áp chảo ức gà 5–6 phút mỗi mặt.|Luộc bông cải 2 phút, xào nhanh với tỏi."],
+    vn31: ["Cá hồi:110|Quả bơ:60|Trứng gà:50|Xà lách:80|Dầu olive:8", "Áp chảo cá hồi 3–4 phút mỗi mặt.|Luộc trứng, cắt bơ.|Xếp lên xà lách, rưới dầu olive và chanh."],
+    vn32: ["Bún tươi:150|Thịt heo nạc vai:110|Đồ chua:40|Rau sống:60|Đậu phộng:8", "Ướp thịt với sả, tỏi, chút mật ong.|Nướng nồi chiên không dầu đến khi cháy cạnh.|Xếp bún, thịt, đồ chua, rau; rắc đậu phộng."],
+    vn33: ["Nấm rơm:150|Đậu phụ:100|Gạo lứt (sống):70|Tiêu:2|Dầu ăn:5", "Áp chảo đậu phụ vàng nhẹ.|Kho nấm rơm cùng tiêu và chút xì dầu.|Cho đậu vào om 5 phút; ăn với cơm lứt."],
+    vn34: ["Khoai lang:150|Trứng gà:100", "Hấp khoai lang 20–25 phút.|Luộc trứng 9–10 phút.|Ăn nóng, không cần gia vị."],
+    vn35: ["Ổi (hoặc bưởi):200", "Rửa sạch, gọt vỏ (nếu cần).|Cắt miếng vừa ăn.|Ăn ngay sau khi cắt."],
+    vn36: ["Sữa chua không đường:100|Thanh long ruột đỏ:150", "Thái thanh long thành hạt lựu.|Cho vào hộp sữa chua.|Trộn nhẹ và ăn lạnh."],
+    vn37: ["Bún tươi:150|Ốc nhồi:100|Cà chua:100|Giấm bỗng:15|Rau sống:60|Dầu ăn:5", "Luộc ốc, tách thịt, trộn với thịt băm nhỏ nếu thích.|Nấu nước dùng từ cà chua và giấm bỗng.|Trụng bún, xếp ốc, chan nước, ăn với rau sống."],
+    vn38: ["Bánh phở:100|Thịt bò:80|Rau thơm:40|Xà lách:40|Dầu ăn:4", "Xào nhanh bò với tỏi.|Trải bánh phở, xếp rau thơm, xà lách, bò.|Cuốn chặt, chấm nước chấm chua ngọt nhạt."],
+    vn39: ["Bún lá:150|Đậu phụ:120|Chả cốm:40|Mắm tôm:10|Rau kinh giới:30|Dầu ăn:8", "Chiên đậu phụ bằng nồi chiên không dầu.|Pha mắm tôm với chanh, đường, ớt, đánh bông.|Dọn bún, đậu, chả cốm, rau kinh giới."],
+    vn40: ["Gạo nếp (sống):70|Đậu xanh:40|Hành phi:8|Dầu ăn:5", "Ngâm nếp 4 giờ, đồ chín.|Hấp đậu xanh, nghiền nhuyễn.|Xếp xôi, đậu xanh, rắc hành phi."],
+    vn41: ["Bánh đa đỏ:90|Cua đồng:70|Rau muống:80|Chả lá lốt:40|Cà chua:50", "Nấu nước cua với cà chua.|Trụng bánh đa và rau muống.|Xếp bánh, rau, chả lá lốt; chan nước."],
+    vn42: ["Đậu phụ:150|Thịt heo băm:80|Cà chua:120|Hành lá:10|Dầu ăn:5", "Khoét đậu, nhồi thịt băm trộn hành lá.|Áp chảo hai mặt với ít dầu.|Om cùng cà chua 8 phút cho thành sốt."],
+    vn43: ["Gà ta:120|Lá chanh:5|Gạo tẻ (sống):70|Rau cải:150", "Luộc gà cùng lá chanh 20 phút.|Luộc rau cải trong nước luộc gà.|Chặt gà, ăn cùng cơm và rau."],
+    vn44: ["Gạo tẻ (sống):60|Cá lóc:110|Rau cải:80|Hành lá:10|Gừng:8", "Hấp cá với gừng, gỡ thịt bỏ xương.|Nấu cháo nhừ.|Cho cá và rau cải vào, rắc hành lá."],
+    vn45: ["Bột gạo:70|Tôm:60|Thịt heo ba chỉ:40|Giá đỗ:60|Rau sống:80|Dầu ăn:10", "Pha bột loãng với chút nghệ.|Tráng mỏng, cho tôm, thịt, giá; đậy nắp cho chín.|Cuốn cùng rau sống, chấm nước mắm pha loãng."],
+    vn46: ["Bột năng:80|Tôm:50|Thịt heo ba chỉ:30|Hành phi:5|Nước mắm:10", "Nhào bột năng với nước nóng, chia viên nhỏ.|Xào tôm thịt làm nhân, gói lại.|Hấp 10 phút, rắc hành phi, chấm nước mắm."],
+    vn47: ["Bánh ướt:150|Chả lụa:60|Giá đỗ:40|Rau thơm:20|Hành phi:5", "Hấp nóng bánh ướt.|Thái chả lụa, trụng giá.|Xếp bánh, chả, giá, rau thơm; rắc hành phi."],
+    vn48: ["Thịt heo xay:110|Sả:10|Bánh tráng:20|Rau sống:80|Chuối chát:30", "Trộn thịt với sả băm, tỏi, tiêu rồi vo thành xiên.|Nướng 180°C khoảng 12 phút.|Cuốn bánh tráng cùng rau, chuối chát."],
+    vn49: ["Cơm nguội:150|Hến:100|Bắp chuối:40|Rau thơm:20|Dầu ăn:6", "Luộc hến, tách thịt, xào nhanh với hành.|Thái bắp chuối và rau thơm.|Trộn cơm với hến, chan chút nước hến."],
+    vn50: ["Cá nục:200|Bánh tráng:20|Rau sống:80|Dưa leo:50|Khế:30", "Hấp cá nục với gừng 10–12 phút.|Chuẩn bị rau sống, dưa leo, khế.|Cuốn cá cùng rau trong bánh tráng."],
+    vn51: ["Sợi bánh canh:150|Cá lóc:110|Hành lá:10|Rau sống:50", "Nấu nước dùng từ xương cá.|Cho sợi bánh canh vào nấu 3 phút.|Thêm cá, hành lá; ăn kèm rau sống."],
+    vn52: ["Hủ tiếu:150|Tôm:50|Thịt heo nạc:50|Gan heo:20|Giá đỗ:40|Xương ống heo:100", "Hầm xương heo lấy nước ngọt.|Trụng hủ tiếu, giá, tôm, thịt, gan.|Chan nước dùng, thêm hành phi và rau thơm."],
+    vn53: ["Bánh mì:80|Chả lụa:40|Pate:10|Đồ chua:30|Rau mùi:10|Dưa leo:30", "Nướng nóng ổ bánh mì.|Phết mỏng pate.|Kẹp chả lụa, dưa leo, đồ chua, rau mùi."],
+    vn54: ["Bún tươi:150|Mắm cá sặc:20|Tôm:50|Mực:50|Cà tím:60|Rau sống:60", "Nấu mắm với sả, lọc bỏ xác.|Cho cà tím, tôm, mực vào nấu chín.|Chan lên bún, ăn kèm rau sống."],
+    vn55: ["Cá lóc:200|Bánh tráng:20|Rau sống:80|Bún:80|Chuối chát:30", "Nướng cá nguyên con (hoặc nướng lò) đến chín.|Gỡ thịt, giữ nóng.|Cuốn bánh tráng cùng rau, chuối chát, bún."],
+    vn56: ["Thịt bò nạm:120|Cà rốt:60|Sả:10|Bánh mì:40|Hành tây:20|Dầu ăn:4", "Ướp bò với sả, ngũ vị hương, chút tiêu.|Hầm 1,5 giờ cùng cà rốt cho mềm.|Ăn với bánh mì, hớt váng mỡ trên mặt."],
+    vn57: ["Bí đao:200|Tôm tươi:90|Gạo lứt (sống):70|Hành ngò:5", "Nấu cơm gạo lứt.|Nấu canh bí đao đến mềm.|Cho tôm vào 2–3 phút; rắc hành ngò."],
+    vn58: ["Bún tươi:150|Đậu hũ:120|Cà chua:100|Nấm:50|Rau sống:60|Dầu ăn:5", "Xào cà chua với chút dầu cho ra màu.|Thêm nước, nấm, đậu hũ nghiền, nấu 10 phút.|Chan lên bún, ăn với rau sống."],
+    vn59: ["Gạo lứt (sống):70|Đậu hũ:130|Nấm rơm:80|Cải ngọt:120|Dầu ăn:6", "Nấu cơm gạo lứt.|Sốt đậu hũ với nấm rơm.|Xào cải ngọt nhanh tay."],
+    vn60: ["Ức gà:120|Bắp cải:150|Hành tây:30|Rau răm:10|Đậu phộng:10|Dầu ăn:3", "Luộc ức gà, xé sợi.|Thái mỏng bắp cải, hành tây; bóp nhẹ với chút muối.|Trộn cùng nước mắm chanh, rau răm, đậu phộng."],
+    vn61: ["Thịt gà:150|Sả:10|Rau luộc:150|Tỏi:5|Dầu ăn:3", "Ướp gà với sả, tỏi, chút nước mắm 30 phút.|Nướng 190°C khoảng 20 phút.|Luộc rau ăn kèm."],
+    vn62: ["Tôm tươi:150|Nước dừa tươi:100|Rau muống:150|Gừng:5", "Xếp tôm vào nồi với nước dừa và gừng.|Hấp 5–6 phút đến khi tôm đỏ.|Luộc rau muống, ăn kèm."],
+    vn63: ["Cá diêu hồng:200|Xì dầu:10|Gừng:8|Hành lá:10|Cải xanh:150", "Xếp cá, gừng thái sợi vào đĩa.|Hấp 10–12 phút.|Rưới xì dầu pha loãng, rắc hành; luộc cải ăn kèm."],
+    vn64: ["Bắp ngô:150|Sữa đậu nành không đường:250", "Luộc bắp 15 phút.|Rót sữa đậu nành.|Ăn kèm."],
+    vn65: ["Đu đủ chín (hoặc dưa hấu):200", "Gọt vỏ, bỏ hạt.|Cắt miếng vừa ăn.|Ăn lạnh."],
+    vn66: ["Đậu xanh:35|Nước cốt dừa:20|Đường phèn:10", "Ngâm đậu xanh 2 giờ, nấu nhừ.|Thêm đường phèn vừa đủ ngọt nhẹ.|Rưới nước cốt dừa khi dọn."]
+  };
+
+  var RECIPES = {};
+  Object.keys(RAW).forEach(function (id) {
+    RECIPES[id] = {
+      ing: RAW[id][0].split("|").map(function (s) { var p = s.split(":"); return [p[0], Number(p[1])]; }),
+      steps: RAW[id][1].split("|")
+    };
+  });
+
+  /* ===== 2. THAM SỐ DINH DƯỠNG ===== */
+  var SHARE = { "Bữa sáng": 0.25, "Bữa trưa": 0.35, "Bữa tối": 0.30, "Bữa phụ": 0.10 };
+  var BOOST = [
+    { n: "Trứng gà luộc", p: 12.6, k: 155, c: 1.1, f: 11 },
+    { n: "Ức gà luộc", p: 31, k: 165, c: 0, f: 3.6 },
+    { n: "Tôm hấp", p: 20, k: 99, c: 0.2, f: 1.7 },
+    { n: "Đậu hũ non", p: 8, k: 76, c: 1.9, f: 4.8 }
+  ];
+  var ALIAS = {
+    "hải sản": ["tôm", "cua", "mực", "cá", "hến", "hàu", "nghêu", "ốc", "sứa", "ruốc"],
+    "lạc": ["đậu phộng"],
+    "thịt đỏ": ["bò", "heo"],
+    "đậu nành": ["đậu hũ", "đậu phụ", "đậu nành"]
+  };
+  var SUB = [
+    ["nước mắm", "xì dầu (nước tương)"], ["đậu phộng", "hành phi hoặc mè rang (nếu bạn không dị ứng mè)"],
+    ["tôm", "thịt gà, trứng hoặc đậu hũ"], ["cua", "đậu hũ kèm nấm rơm"], ["mực", "nấm và đậu hũ"],
+    ["cá", "thịt gà nạc hoặc đậu hũ"], ["hến", "nấm và đậu hũ"], ["hàu", "nấm và đậu hũ"],
+    ["nghêu", "nấm và đậu hũ"], ["ốc", "nấm và đậu hũ"], ["sứa", "dưa leo và thịt gà xé"],
+    ["trứng", "đậu hũ non"], ["bò", "thịt gà hoặc đậu hũ"], ["heo", "thịt gà hoặc đậu hũ"],
+    ["gà", "thịt heo nạc hoặc đậu hũ"], ["đậu", "trứng hoặc thịt nạc"], ["sữa", "sữa đậu nành không đường (nếu hợp)"]
+  ];
+
+  /* ===== 3. HÀM TIỆN ÍCH ===== */
+  var $ = function (id) { return document.getElementById(id); };
+  function norm(s) { return String(s || "").normalize("NFC").toLowerCase().trim(); }
+  function plain(s) { return norm(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d"); }
+  function esc(s) { return typeof escapeHTML === "function" ? escapeHTML(s) : String(s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function vn(n) { return Number(n).toLocaleString("vi-VN"); }
+  function roundG(x) { return x >= 50 ? Math.round(x / 5) * 5 : (x >= 10 ? Math.round(x) : Math.round(x * 2) / 2); }
+  function fmtG(x) { x = roundG(x); return x >= 1000 ? (x / 1000).toFixed(2).replace(".", ",") + " kg" : String(x).replace(".", ",") + " g"; }
+  function fmtF(f) { return String(f).replace(".", ","); }
+  function getFood(id) { for (var i = 0; i < VN_FOOD_DB.length; i++) if (VN_FOOD_DB[i].id === id) return VN_FOOD_DB[i]; return null; }
+
+  function getAllergens(u) {
+    return norm(u && u.profile && u.profile.allergy).split(/[,;\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function hitAllergen(name, al) {
+    var n = norm(name);
+    for (var i = 0; i < al.length; i++) {
+      var terms = [al[i]].concat(ALIAS[al[i]] || []);
+      for (var j = 0; j < terms.length; j++) if (n.indexOf(terms[j]) > -1) return al[i];
+    }
+    return "";
+  }
+  function subFor(name) {
+    var n = norm(name);
+    for (var i = 0; i < SUB.length; i++) if (n.indexOf(SUB[i][0]) > -1) return SUB[i][1];
+    return "nguyên liệu khác bạn ăn được";
+  }
+
+  /* ===== 4. CÁ NHÂN HÓA: tính khẩu phần, nguyên liệu, bổ sung đạm, lưu ý theo hồ sơ ===== */
+  function personalize(food, slot, u) {
+    var rec = RECIPES[food.id];
+    if (!rec || !u) return null;
+    var m = computeMetrics(u.profile);
+    if (!m.targetKcal) return { incomplete: true };
+
+    var share = SHARE[slot] || 0.3;
+    var budget = m.targetKcal * share;
+    var raw = budget / food.kcal;
+    var factor = Math.min(1.75, Math.max(0.5, Math.round(raw * 4) / 4));
+    var kcal = Math.round(food.kcal * factor);
+    var p = Math.round(food.p * factor), c = Math.round(food.c * factor), f = Math.round(food.f * factor);
+    var al = getAllergens(u), goal = u.profile.goal;
+
+    var ing = rec.ing.map(function (x) {
+      var hit = hitAllergen(x[0], al);
+      return { name: x[0], g: x[1] * factor, hit: hit, sub: hit ? subFor(x[0]) : "" };
+    });
+    var dishHit = ing.some(function (i) { return i.hit; });
+
+    // Bổ sung đạm nếu món thiếu so với đạm mục tiêu của bữa
+    var pTarget = m.pGrams * share, addon = null;
+    if (pTarget - p >= 8) {
+      var order = food.tag === "veg" ? [3] : (goal === "lose" ? [1, 2, 0, 3] : [0, 1, 2, 3]);
+      for (var k = 0; k < order.length; k++) {
+        var b = BOOST[order[k]];
+        if (hitAllergen(b.n, al)) continue;
+        var g = Math.min(200, Math.max(30, Math.round((pTarget - p) / (b.p / 100) / 10) * 10));
+        addon = { name: b.n, g: g, kcal: Math.round(g * b.k / 100), p: Math.round(g * b.p / 100), c: Math.round(g * b.c / 100), f: Math.round(g * b.f / 100) };
+        break;
+      }
+    }
+
+    // Lưu ý theo hồ sơ
+    var notes = [];
+    if (dishHit) notes.push({ w: 1, t: "Món có nguyên liệu trùng với mục «Dị ứng / không ăn» của bạn. Hãy thay như gợi ý bên cạnh; nếu bạn dị ứng nặng, hỏi bác sĩ hoặc dược sĩ trước khi ăn." });
+    if (raw < 0.5) notes.push({ w: 1, t: "Món này khá nặng so với ngân sách " + slot.toLowerCase() + " của bạn. Đã giảm xuống mức tối thiểu 0,5 suất nhưng vẫn vượt khoảng " + vn(Math.max(0, kcal - Math.round(budget))) + " kcal; nên ăn ở bữa chính hoặc chọn món nhẹ hơn." });
+    if (raw > 1.75) notes.push({ w: 0, t: "Ngay cả 1,75 suất vẫn thấp hơn ngân sách khoảng " + vn(Math.max(0, Math.round(budget) - kcal)) + " kcal; có thể thêm trái cây hoặc sữa chua không đường." });
+    if (goal === "lose") notes.push({ w: 0, t: "Mục tiêu giảm mỡ: ưu tiên luộc, hấp, nướng; chỉ dùng lượng dầu ghi trong công thức và để rau chiếm khoảng nửa tô hoặc nửa đĩa cho no lâu." });
+    else if (goal === "gain") notes.push({ w: 0, t: "Mục tiêu tăng cân: có thể thêm 5 g dầu olive (khoảng +45 kcal) hoặc một nắm nhỏ đậu phộng rang, và chia thêm bữa phụ nếu khó ăn đủ." });
+    else notes.push({ w: 0, t: "Mục tiêu giữ cân: cân nguyên liệu theo gam trong công thức thay vì ước lượng bằng mắt." });
+    if (f > m.fGrams * share * 1.3) notes.push({ w: 0, t: "Món hơi nhiều chất béo so với ngân sách bữa này (" + f + " g so với khoảng " + Math.round(m.fGrams * share) + " g). Hớt váng mỡ, bỏ da và bớt nước sốt béo." });
+    if (Number(u.profile.pal) >= 1.55 && (slot === "Bữa trưa" || slot === "Bữa tối")) notes.push({ w: 0, t: "Bạn vận động nhiều: nếu tập buổi chiều, ăn bữa này trong 1–2 giờ sau tập để bù năng lượng và đạm cho cơ." });
+    if (u.profile.gender === "female" && ing.some(function (i) { return /bò|gan/.test(norm(i.name)); })) notes.push({ w: 0, t: "Món có thịt đỏ hoặc gan, giàu sắt. Ăn kèm rau sống hoặc vắt chanh (vitamin C) giúp cơ thể hấp thu sắt tốt hơn." });
+    notes.push({ w: 0, t: "Nêm nhạt: nước mắm, mắm tôm, mắm ruốc đều rất mặn; tổng muối cả ngày nên dưới 5 g (khuyến nghị của WHO)." });
+
+    return { m: m, share: share, budget: budget, raw: raw, factor: factor, kcal: kcal, p: p, c: c, f: f, pTarget: pTarget, ing: ing, steps: rec.steps, addon: addon, notes: notes, dishHit: dishHit };
+  }
+
+  /* ===== 5. DANH SÁCH ĐI CHỢ: cộng dồn khối lượng theo từng nguyên liệu ===== */
+  function shopLabel(s) { return s.base + " · " + fmtG((s.gPlan || 0) + (s.gExtra || 0)); }
+
+  function addItems(u, list, field) {
+    u.shopping = u.shopping || [];
+    list.forEach(function (it) {
+      var s = null;
+      for (var i = 0; i < u.shopping.length; i++) if (u.shopping[i].base === it.name) { s = u.shopping[i]; break; }
+      if (!s) { s = { base: it.name, gPlan: 0, gExtra: 0, done: false, label: "" }; u.shopping.push(s); }
+      s[field] = (s[field] || 0) + it.g;
+      if (field === "gExtra") s.done = false;
+      s.label = shopLabel(s);
+    });
+  }
+
+  var _origSync = window.syncShoppingFromPlan;
+  window.syncShoppingFromPlan = function () {
+    var u = getCurrentUser();
+    if (!u) return;
+    if (!u.mealPlan || !u.mealPlan.length) { showNotice("Hãy bấm «Tạo thực đơn» trước.", "warning"); return; }
+    if (!computeMetrics(u.profile).targetKcal) { if (_origSync) return _origSync(); return; }
+    u.shopping = u.shopping || [];
+    u.shopping.forEach(function (s) { if (s.base) s.gPlan = 0; });   // tính lại từ thực đơn, bấm nhiều lần không bị cộng trùng
+    u.mealPlan.forEach(function (it) {
+      var P = personalize(it.food, it.slot, u);
+      if (!P || P.incomplete) return;
+      addItems(u, P.ing.filter(function (i) { return !i.hit; }).map(function (i) { return { name: i.name, g: i.g }; }), "gPlan");
+    });
+    u.shopping = u.shopping.filter(function (s) { return !s.base || (s.gPlan || 0) + (s.gExtra || 0) > 0; });
+    u.shopping.forEach(function (s) { if (s.base) s.label = shopLabel(s); });
+    renderAll();
+    showNotice("Đã lấy nguyên liệu theo khẩu phần của bạn từ thực đơn.");
+  };
+
+  /* ===== 6. GIAO DIỆN ===== */
+  var NC = { id: "", slot: "Bữa trưa", serv: 1, addon: true, q: "" };
+
+  function buildCard() {
+    var view = $("view-planner");
+    if (!view || $("nc-rc-card")) return;
+    var card = document.createElement("div");
+    card.className = "card card-ornament";
+    card.id = "nc-rc-card";
+    card.innerHTML =
+      '<div class="section-heading">Công thức theo cơ thể bạn</div>' +
+      '<p class="muted" id="nc-rc-intro"></p>' +
+      '<div class="nc-rc-controls">' +
+        '<div><label for="nc-rc-search">Hôm nay muốn ăn gì?</label><input type="search" id="nc-rc-search" placeholder="Gõ tên món hoặc nguyên liệu" autocomplete="off" /></div>' +
+        '<div><label for="nc-rc-slot">Bữa ăn</label><select id="nc-rc-slot">' +
+          ["Bữa sáng", "Bữa trưa", "Bữa tối", "Bữa phụ"].map(function (s) { return '<option' + (s === NC.slot ? " selected" : "") + ">" + s + "</option>"; }).join("") +
+        '</select></div>' +
+        '<div><label for="nc-rc-serv">Số suất cần mua</label><select id="nc-rc-serv">' +
+          [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option value="' + n + '">' + n + " suất</option>"; }).join("") +
+        '</select></div>' +
+      '</div>' +
+      '<div class="nc-rc-list" id="nc-rc-list"></div>' +
+      '<div id="nc-rc-detail"></div>';
+    var topbar = view.querySelector(".topbar");
+    if (topbar) topbar.insertAdjacentElement("afterend", card); else view.prepend(card);
+
+    $("nc-rc-search").addEventListener("input", function (e) { NC.q = e.target.value; refresh(); });
+    $("nc-rc-slot").addEventListener("change", function (e) { NC.slot = e.target.value; refresh(); });
+    $("nc-rc-serv").addEventListener("change", function (e) { NC.serv = Number(e.target.value) || 1; refresh(); });
+    card.addEventListener("click", function (e) {
+      var chip = e.target.closest("[data-rc-id]");
+      if (chip) { NC.id = chip.getAttribute("data-rc-id"); refresh(); return; }
+      var act = e.target.closest("[data-rc-act]");
+      if (!act) return;
+      var a = act.getAttribute("data-rc-act");
+      if (a === "shop") addToShopping();
+      else if (a === "diary") addToDiary();
+      else if (a === "profile") switchView("onboarding");
+    });
+    card.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "nc-rc-addon") { NC.addon = e.target.checked; refresh(); }
+    });
+  }
+
+  function refresh() {
+    var u = getCurrentUser();
+    var card = $("nc-rc-card");
+    if (!card || !u) return;
+    decoratePlanRows(u);
+    var v = $("view-planner");
+    if (v && v.classList.contains("hidden")) return;
+
+    var m = computeMetrics(u.profile);
+    var intro = $("nc-rc-intro");
+    intro.textContent = m.targetKcal
+      ? "Khẩu phần và khối lượng nguyên liệu được tính riêng cho " + (u.profile.name || u.account.email) + ": " + vn(m.targetKcal) + " kcal/ngày, đạm " + m.pGrams + " g, tinh bột " + m.cGrams + " g, chất béo " + m.fGrams + " g."
+      : "Hãy điền chỉ số cơ thể trong «Hồ sơ của tôi» để công thức được tính theo bạn.";
+
+    // Danh sách món
+    var q = plain(NC.q), al = getAllergens(u), list = $("nc-rc-list"), keep = list.scrollTop;
+    var shown = VN_FOOD_DB.filter(function (f) {
+      return RECIPES[f.id] && (!q || plain(f.name).indexOf(q) > -1 || plain((f.ing || []).join(" ")).indexOf(q) > -1);
+    });
+    list.innerHTML = shown.length ? shown.map(function (f) {
+      var P = personalize(f, NC.slot, u);
+      var warn = P && !P.incomplete && P.dishHit;
+      var sub = P && !P.incomplete ? "≈ " + vn(P.kcal) + " kcal · " + fmtF(P.factor) + " suất" : f.kcal + " kcal";
+      return '<button type="button" class="nc-rc-chip' + (f.id === NC.id ? " active" : "") + (warn ? " warn" : "") + '" data-rc-id="' + f.id + '">' +
+        esc(f.name) + "<small>" + (warn ? "⚠ có nguyên liệu bạn tránh · " : "") + sub + "</small></button>";
+    }).join("") : '<div class="nc-rc-empty" style="grid-column:1/-1">Không tìm thấy món phù hợp.</div>';
+    list.scrollTop = keep;
+
+    renderDetail(u);
+  }
+
+  function renderDetail(u) {
+    var box = $("nc-rc-detail");
+    var food = NC.id ? getFood(NC.id) : null;
+    if (!food) { box.innerHTML = '<div class="nc-rc-empty">Chọn một món ở trên để xem công thức theo khẩu phần của bạn.</div>'; return; }
+    var P = personalize(food, NC.slot, u);
+    if (!P) { box.innerHTML = '<div class="nc-rc-empty">Món này chưa có công thức.</div>'; return; }
+    if (P.incomplete) {
+      box.innerHTML = '<div class="banner">Cần chỉ số cơ thể để tính khẩu phần. <button type="button" class="btn btn-primary btn-sm" data-rc-act="profile">Điền hồ sơ</button></div>';
+      return;
+    }
+
+    var useAddon = P.addon && NC.addon;
+    var tKcal = P.kcal + (useAddon ? P.addon.kcal : 0);
+    var tP = P.p + (useAddon ? P.addon.p : 0);
+    var tC = P.c + (useAddon ? P.addon.c : 0);
+    var tF = P.f + (useAddon ? P.addon.f : 0);
+    var s = NC.serv;
+
+    var ingHtml = P.ing.map(function (i) {
+      if (i.hit) return '<li class="hit"><span>' + esc(i.name) + '</span><b>' + fmtG(i.g * s) + '</b><span class="sub">Bạn ghi «' + esc(i.hit) + '». Thay bằng: ' + esc(i.sub) + "</span></li>";
+      return "<li><span>" + esc(i.name) + "</span><b>" + fmtG(i.g * s) + "</b></li>";
+    }).join("");
+    if (useAddon) ingHtml += '<li class="addon"><span>+ ' + esc(P.addon.name) + " (bổ sung đạm)</span><b>" + fmtG(P.addon.g * s) + "</b></li>";
+
+    var addonRow = P.addon
+      ? '<label class="nc-rc-addon-row"><input type="checkbox" id="nc-rc-addon"' + (NC.addon ? " checked" : "") + ' /> Thêm ' + esc(P.addon.name) + " " + P.addon.g + " g (≈ " + P.addon.p + " g đạm, " + P.addon.kcal + " kcal) cho đủ đạm của bữa</label>"
+      : "";
+
+    box.innerHTML =
+      '<div class="nc-rc-title">' + esc(food.name) + "</div>" +
+      '<div class="muted">' + esc(food.unit) + " (1 suất chuẩn: " + food.kcal + " kcal)</div>" +
+      '<div class="banner">Ngân sách ' + NC.slot.toLowerCase() + ": " + vn(P.m.targetKcal) + " kcal × " + Math.round(P.share * 100) + "% ≈ " + vn(Math.round(P.budget)) + " kcal → bạn nên ăn <strong>" + fmtF(P.factor) + " suất</strong> của món này.</div>" +
+      '<div class="nc-rc-tiles">' +
+        '<div class="nc-rc-tile"><b>' + vn(tKcal) + "</b><span>kcal · ngân sách " + vn(Math.round(P.budget)) + "</span></div>" +
+        '<div class="nc-rc-tile"><b>' + tP + " g</b><span>đạm · mục tiêu bữa " + Math.round(P.pTarget) + " g</span></div>" +
+        '<div class="nc-rc-tile"><b>' + tC + " g</b><span>tinh bột · mục tiêu bữa " + Math.round(P.m.cGrams * P.share) + " g</span></div>" +
+        '<div class="nc-rc-tile"><b>' + tF + " g</b><span>chất béo · mục tiêu bữa " + Math.round(P.m.fGrams * P.share) + " g</span></div>" +
+      "</div>" +
+      '<div class="nc-rc-cols">' +
+        '<div><div class="nc-rc-box"><h4>Nguyên liệu cho ' + s + " suất của bạn</h4><ul class=\"nc-rc-ing\">" + ingHtml + "</ul>" + addonRow + "</div></div>" +
+        '<div><div class="nc-rc-box"><h4>Cách nấu</h4><ol class="nc-rc-steps">' + P.steps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol></div></div>" +
+      "</div>" +
+      '<div class="nc-rc-box"><h4>Lưu ý riêng cho hồ sơ của bạn</h4><ul class="nc-rc-notes">' + P.notes.map(function (n) { return '<li class="' + (n.w ? "warn" : "") + '">' + esc(n.t) + "</li>"; }).join("") + "</ul></div>" +
+      '<div class="nc-rc-actions">' +
+        '<button type="button" class="btn btn-primary" data-rc-act="shop">🛒 Thêm nguyên liệu vào danh sách đi chợ</button>' +
+        '<button type="button" class="btn btn-secondary" data-rc-act="diary">📔 Ghi vào nhật ký (1 suất của tôi)</button>' +
+      "</div>" +
+      '<p class="nc-rc-foot">Khối lượng là nguyên liệu sống/tươi, làm tròn để dễ cân. Calo mục tiêu tính theo công thức Mifflin–St Jeor và tỉ lệ bữa 25/35/30/10 (sáng/trưa/tối/phụ). Đây là gợi ý tham khảo, không thay thế tư vấn của bác sĩ hoặc chuyên gia dinh dưỡng.</p>';
+  }
+
+  /* ===== 7. HÀNH ĐỘNG ===== */
+  function current() {
+    var u = getCurrentUser(), food = NC.id ? getFood(NC.id) : null;
+    if (!u || !food) return null;
+    var P = personalize(food, NC.slot, u);
+    return P && !P.incomplete ? { u: u, food: food, P: P } : null;
+  }
+
+  function addToShopping() {
+    var c = current(); if (!c) return;
+    var list = c.P.ing.filter(function (i) { return !i.hit; }).map(function (i) { return { name: i.name, g: i.g * NC.serv }; });
+    if (c.P.addon && NC.addon) list.push({ name: c.P.addon.name, g: c.P.addon.g * NC.serv });
+    addItems(c.u, list, "gExtra");
+    renderAll();
+    var skipped = c.P.ing.filter(function (i) { return i.hit; }).length;
+    showNotice("Đã thêm " + list.length + " nguyên liệu cho " + NC.serv + " suất" + (skipped ? " (bỏ " + skipped + " nguyên liệu bạn tránh)" : "") + ".");
+  }
+
+  function addToDiary() {
+    var c = current(); if (!c) return;
+    var base = Date.now(), date = getSelectedDiaryDate(c.u);
+    c.u.entries.push({ id: "rc_" + base, date: date, group: NC.slot, name: c.food.name, unit: fmtF(c.P.factor) + " suất (theo hồ sơ)", kcal: c.P.kcal, p: c.P.p, c: c.P.c, f: c.P.f });
+    if (c.P.addon && NC.addon) {
+      c.u.entries.push({ id: "rc_" + base + "a", date: date, group: NC.slot, name: c.P.addon.name, unit: c.P.addon.g + " g", kcal: c.P.addon.kcal, p: c.P.addon.p, c: c.P.addon.c, f: c.P.addon.f });
+    }
+    renderAll();
+    showNotice("Đã ghi vào nhật ký " + NC.slot.toLowerCase() + ".");
+  }
+
+  /* ===== 8. NÚT «CÔNG THỨC» TRÊN THỰC ĐƠN GỢI Ý ===== */
+  function decoratePlanRows(u) {
+    if (!u || !u.mealPlan) return;
+    document.querySelectorAll("#meal-plan-list .meal-row").forEach(function (row, i) {
+      var it = u.mealPlan[i];
+      if (!it || row.querySelector(".nc-rc-open") || !RECIPES[it.food.id]) return;
+      var box = row.querySelector(":scope > div:last-child");
+      if (!box) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-primary btn-sm nc-rc-open";
+      b.textContent = "📖 Công thức";
+      b.addEventListener("click", function () {
+        NC.id = it.food.id; NC.slot = it.slot;
+        var sel = $("nc-rc-slot"); if (sel) sel.value = it.slot;
+        refresh();
+        var card = $("nc-rc-card"); if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      box.appendChild(b);
+    });
+  }
+
+  /* ===== 9. GẮN VÀO LUỒNG VẼ GIAO DIỆN HIỆN CÓ ===== */
+  buildCard();
+  var _renderAllRc = renderAll;
+  renderAll = function () { _renderAllRc.apply(this, arguments); refresh(); };
+  refresh();
+})();
+</script>
 
 </html>
