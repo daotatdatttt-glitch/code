@@ -4397,4 +4397,365 @@ input[type=checkbox] { accent-color:#4fd699; }
 })();
 </script>
 
+
+<!-- =====================================================
+ NUTRICOACH VIET NAM — PREMIUM SPLIT LOGIN
+ GIAO DIEN 2 NUA: THUONG HIEU + DANG NHAP
+ CHI THAY DOI CSS, KHONG SUA FIREBASE/JAVASCRIPT
+===================================================== -->
+
+<style id="nc-login-split-premium">
+
+/* 1. NỀN TOÀN MÀN HÌNH */
+#onboarding-gate {
+  min-height: 100vh;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 10% 15%, rgba(164,115,255,.18), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, rgba(255,122,61,.12), transparent 35%),
+    #0b0b10;
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+
+/* 2. KHUNG CHIA HAI NỬA */
+#onboarding-gate .gate-box {
+  width: min(1180px, 100%);
+  max-width: 1180px;
+  min-height: 680px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  align-items: stretch;
+  gap: 0;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(205,180,255,.24);
+  border-radius: 30px;
+  background: #17171f;
+  box-shadow:
+    0 30px 90px rgba(0,0,0,.55),
+    0 0 45px rgba(167,130,255,.08);
+}
+
+/* Bỏ viền trang trí cũ */
+#onboarding-gate .gate-box::after {
+  display: none;
+}
+
+/* 3. NỬA TRÁI — THƯƠNG HIỆU */
+#onboarding-gate .gate-box::before {
+  content:
+    "NC·VN\A\A"
+    "NUTRICOACH VIỆT NAM\A\A"
+    "Ăn đúng cách.\A"
+    "Sống khỏe mỗi ngày.\A\A"
+    "Dinh dưỡng khoa học kết hợp\A"
+    "tinh hoa ẩm thực Việt.\A\A"
+    "✦ THEO DÕI\A"
+    "✦ PHÂN TÍCH\A"
+    "✦ CẢI THIỆN";
+  white-space: pre-line;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 65px 42px;
+  min-width: 0;
+  color: #d9c8ff;
+  font-family: "Be Vietnam Pro", sans-serif;
+  font-size: clamp(15px, 1.4vw, 19px);
+  font-weight: 600;
+  line-height: 2;
+  letter-spacing: .4px;
+  text-align: left;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(205,180,255,.20), transparent 35%),
+    radial-gradient(circle at 85% 85%, rgba(255,122,61,.13), transparent 32%),
+    linear-gradient(145deg,#211c31,#15141e 70%);
+  border-right: 1px solid rgba(205,180,255,.16);
+}
+
+/* 4. NỬA PHẢI — KHU VỰC ĐĂNG NHẬP */
+#onboarding-gate .gate-content {
+  min-width: 0;
+  width: 100%;
+  padding: 48px clamp(24px, 4vw, 58px);
+  align-self: center;
+  position: relative;
+  z-index: 2;
+}
+
+/* 5. LOGO VÀ TÊN ỨNG DỤNG */
+#onboarding-gate .vn-motif-bar {
+  height: 4px;
+  border-radius: 20px;
+  margin-bottom: 25px;
+  background: linear-gradient(
+    90deg,
+    #cdb4ff,
+    #ff9ec4,
+    #ff9b58,
+    #4fd699
+  );
+}
+
+#onboarding-gate .gate-header {
+  border-bottom: 1px solid rgba(255,255,255,.09);
+  padding-bottom: 22px;
+  margin-bottom: 24px;
+}
+
+#onboarding-gate .brand-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 21px;
+  background: linear-gradient(145deg,#d9c5ff,#9f79e9);
+  color: #21172e;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 8px 25px rgba(180,145,255,.22);
+}
+
+#onboarding-gate .gate-header h1 {
+  font-family: "Be Vietnam Pro", sans-serif !important;
+  color: #f4f0ff !important;
+  font-size: 24px !important;
+  font-weight: 900;
+  letter-spacing: -.7px;
+}
+
+#onboarding-gate .gate-header .muted {
+  color: #aaa5b8;
+  font-size: 12px;
+}
+
+/* 6. THANH BƯỚC */
+#onboarding-gate .gate-stepper {
+  gap: 9px;
+  margin-bottom: 24px;
+}
+
+#onboarding-gate .gate-step-pill {
+  padding: 12px;
+  border: 1px solid #383441;
+  border-radius: 12px;
+  background: #22212b;
+  color: #bcb6ca;
+  font-size: 12px;
+}
+
+#onboarding-gate .gate-step-pill.active {
+  color: #decfff;
+  border-color: #a987e9;
+  background: rgba(170,135,235,.13);
+}
+
+/* 7. TAB ĐĂNG NHẬP / ĐĂNG KÝ */
+#onboarding-gate .auth-switch {
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+#onboarding-gate .auth-tab {
+  min-height: 48px;
+  border: 1px solid #393542;
+  border-radius: 12px;
+  background: #22212b;
+  color: #c9c3d3;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+#onboarding-gate .auth-tab.active {
+  color: #20182c;
+  border-color: #cdb4ff;
+  background: linear-gradient(135deg,#d9c5ff,#ad8aee);
+}
+
+/* 8. NHÃN VÀ Ô NHẬP */
+#onboarding-gate label {
+  color: #e7e1f0;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+#onboarding-gate input:not([type="checkbox"]),
+#onboarding-gate select,
+#onboarding-gate textarea {
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 15px;
+  border: 1px solid #45404e !important;
+  border-radius: 12px !important;
+  color: #f5f1fc !important;
+  background: #22212b !important;
+  font-size: 14px;
+}
+
+#onboarding-gate input::placeholder {
+  color: #898394;
+}
+
+#onboarding-gate input:focus,
+#onboarding-gate select:focus {
+  outline: none;
+  border-color: #c5a8ff !important;
+  box-shadow: 0 0 0 3px rgba(197,168,255,.12);
+}
+
+#onboarding-gate .form-grid {
+  gap: 17px;
+}
+
+#onboarding-gate .muted,
+#onboarding-gate #saved-accounts-hint {
+  color: #aaa5b8;
+}
+
+/* 9. NÚT CHÍNH */
+#onboarding-gate .btn-primary {
+  min-height: 49px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  color: #21172c;
+  background: linear-gradient(135deg,#d8c2ff,#aa85ed);
+  box-shadow: 0 8px 22px rgba(173,137,238,.20);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+#onboarding-gate .btn-primary:hover {
+  filter: brightness(1.09);
+  transform: translateY(-2px);
+}
+
+/* 10. ĐĂNG NHẬP GOOGLE */
+#onboarding-gate .google-signin-btn {
+  min-height: 49px;
+  border: 1px solid #494451;
+  border-radius: 12px;
+  background: #292731;
+  color: #f4f0fa;
+  font-size: 14px;
+}
+
+#onboarding-gate .google-signin-btn:hover {
+  border-color: #cdb4ff;
+  background: #33303d;
+}
+
+#onboarding-gate #google-auth-feedback,
+#onboarding-gate #auth-feedback {
+  color: #ffadbd;
+}
+
+/* 11. KHOẢNG CÁCH VÀ ĐƯỜNG VIỀN */
+#onboarding-gate #auth-form {
+  margin-top: 5px;
+}
+
+#onboarding-gate .gate-content > * {
+  max-width: 100%;
+}
+
+#onboarding-gate button {
+  transition: .2s ease;
+}
+
+/* 12. MÀN HÌNH LAPTOP NHỎ */
+@media (max-width: 900px) {
+  #onboarding-gate {
+    padding: 18px;
+  }
+
+  #onboarding-gate .gate-box {
+    grid-template-columns: .8fr 1.2fr;
+    min-height: 620px;
+  }
+
+  #onboarding-gate .gate-box::before {
+    padding: 35px 22px;
+    font-size: 14px;
+  }
+
+  #onboarding-gate .gate-content {
+    padding: 32px 24px;
+  }
+}
+
+/* 13. ĐIỆN THOẠI — CHUYỂN THÀNH MỘT CỘT */
+@media (max-width: 680px) {
+  #onboarding-gate {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  #onboarding-gate .gate-box {
+    display: block;
+    min-height: auto;
+    border-radius: 22px;
+  }
+
+  #onboarding-gate .gate-box::before {
+    min-height: 210px;
+    padding: 25px 22px;
+    font-size: 13px;
+    line-height: 1.65;
+    text-align: center;
+    border-right: 0;
+    border-bottom: 1px solid rgba(205,180,255,.16);
+  }
+
+  #onboarding-gate .gate-content {
+    padding: 25px 19px 30px;
+  }
+
+  #onboarding-gate .gate-header {
+    align-items: flex-start;
+  }
+
+  #onboarding-gate .gate-header h1 {
+    font-size: 19px !important;
+  }
+
+  #onboarding-gate .gate-stepper {
+    grid-template-columns: 1fr;
+  }
+
+  #onboarding-gate .auth-switch {
+    flex-direction: row;
+  }
+
+  #onboarding-gate .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #onboarding-gate #auth-form > div:last-child {
+    justify-content: stretch !important;
+  }
+
+  #onboarding-gate #auth-submit-btn {
+    width: 100%;
+  }
+}
+
+/* 14. GIẢM CHUYỂN ĐỘNG NẾU NGƯỜI DÙNG YÊU CẦU */
+@media (prefers-reduced-motion: reduce) {
+  #onboarding-gate *,
+  #onboarding-gate *::before,
+  #onboarding-gate *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+</style>
+
+<!-- KẾT THÚC BẢN VÁ GIAO DIỆN ĐĂNG NHẬP -->
+
 </html>
