@@ -4446,6 +4446,7 @@ input[type=checkbox] { accent-color:#4fd699; }
 }
 
 /* 3. NỬA TRÁI — THƯƠNG HIỆU */
+
 #onboarding-gate .gate-box::before {
   content:
     "NC·VN\A\A"
@@ -4454,29 +4455,36 @@ input[type=checkbox] { accent-color:#4fd699; }
     "Sống khỏe mỗi ngày.\A\A"
     "Dinh dưỡng khoa học kết hợp\A"
     "tinh hoa ẩm thực Việt.\A\A"
-    "✦ THEO DÕI\A"
-    "✦ PHÂN TÍCH\A"
-    "✦ CẢI THIỆN";
+    "✦ THEO DÕI  ·  PHÂN TÍCH  ·  CẢI THIỆN";
+
   white-space: pre-line;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   flex-direction: column;
   padding: 65px 42px;
-  min-width: 0;
-  color: #d9c8ff;
-  font-family: "Be Vietnam Pro", sans-serif;
-  font-size: clamp(15px, 1.4vw, 19px);
-  font-weight: 600;
-  line-height: 2;
-  letter-spacing: .4px;
-  text-align: left;
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.9;
+
   background:
-    radial-gradient(circle at 20% 20%, rgba(205,180,255,.20), transparent 35%),
-    radial-gradient(circle at 85% 85%, rgba(255,122,61,.13), transparent 32%),
-    linear-gradient(145deg,#211c31,#15141e 70%);
-  border-right: 1px solid rgba(205,180,255,.16);
+    linear-gradient(
+      90deg,
+      rgba(10,10,15,.94),
+      rgba(10,10,15,.48)
+    ),
+    linear-gradient(
+      0deg,
+      rgba(10,10,15,.65),
+      transparent
+    ),
+    url("https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&q=85")
+    center / cover no-repeat;
+
+  border-right: 1px solid rgba(205,180,255,.2);
 }
+
 
 /* 4. NỬA PHẢI — KHU VỰC ĐĂNG NHẬP */
 #onboarding-gate .gate-content {
